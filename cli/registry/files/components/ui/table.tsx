@@ -284,40 +284,49 @@ export function DataTable<T>({
           <Checkbox checked={allOn} onCheckedChange={toggleAll} aria-label="全选" />
         </TableHead>
       )}
-      {columns.map((c) => (
-        <TableHead key={c.key} className={c.align === 'right' ? 'text-right' : undefined}>
-          <div className={cn('inline-flex items-center gap-0.5', c.align === 'right' && 'flex-row-reverse')}>
-            {c.sortValue ? (
-              <button
-                type="button"
-                onClick={() => cycle(c.key)}
-                className="focus-ring inline-flex items-center gap-1 rounded hover:text-fg"
-              >
-                {c.header}
-                {sort?.key === c.key &&
-                  (sort.dir === 'asc' ? (
-                    <ArrowUp className="size-3 text-primary" />
-                  ) : (
-                    <ArrowDown className="size-3 text-primary" />
-                  ))}
-              </button>
-            ) : (
-              c.header
-            )}
-            {c.filter && (
-              <ColumnFilter
-                name={label(c.header, c.key)}
-                kind={c.filter}
-                value={filters[c.key] ?? ''}
-                options={options[c.key] ?? []}
-                open={openCol === c.key}
-                onOpenChange={(o) => setOpenCol(o ? c.key : null)}
-                onChange={(v) => setFilter(c.key, v)}
-              />
-            )}
-          </div>
-        </TableHead>
-      ))}
+      {columns.map((c) => {
+        const sortDir: 'ascending' | 'descending' | 'none' | undefined = c.sortValue
+          ? sort?.key === c.key
+            ? sort.dir === 'asc'
+              ? 'ascending'
+              : 'descending'
+            : 'none'
+          : undefined;
+        return (
+          <TableHead key={c.key} aria-sort={sortDir} className={c.align === 'right' ? 'text-right' : undefined}>
+            <div className={cn('inline-flex items-center gap-0.5', c.align === 'right' && 'flex-row-reverse')}>
+              {c.sortValue ? (
+                <button
+                  type="button"
+                  onClick={() => cycle(c.key)}
+                  className="focus-ring inline-flex items-center gap-1 rounded hover:text-fg"
+                >
+                  {c.header}
+                  {sort?.key === c.key &&
+                    (sort.dir === 'asc' ? (
+                      <ArrowUp className="size-3 text-primary" aria-hidden />
+                    ) : (
+                      <ArrowDown className="size-3 text-primary" aria-hidden />
+                    ))}
+                </button>
+              ) : (
+                c.header
+              )}
+              {c.filter && (
+                <ColumnFilter
+                  name={label(c.header, c.key)}
+                  kind={c.filter}
+                  value={filters[c.key] ?? ''}
+                  options={options[c.key] ?? []}
+                  open={openCol === c.key}
+                  onOpenChange={(o) => setOpenCol(o ? c.key : null)}
+                  onChange={(v) => setFilter(c.key, v)}
+                />
+              )}
+            </div>
+          </TableHead>
+        );
+      })}
     </tr>
   );
 

@@ -1,4 +1,5 @@
 import { Popover as BasePopover } from '@base-ui/react/popover';
+import dayjs from 'dayjs';
 import { CalendarDays } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '../../lib/cn';
@@ -16,8 +17,7 @@ export interface DatePickerProps {
   className?: string;
 }
 
-export const formatDate = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const formatDate = (d: Date) => dayjs(d).format('YYYY-MM-DD');
 
 export function DatePicker({
   value,

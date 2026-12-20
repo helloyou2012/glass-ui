@@ -8,19 +8,17 @@ const rows: [string, string, string][] = [
   ['Segmented', '方向键在选项间移动，空格或 Enter 选择', 'Base UI ToggleGroup'],
   ['Select / Combobox', '↑↓ 移动、Enter 选择、Esc 关闭；Select 支持输入首字母跳转', 'Base UI'],
   ['Slider / NumberField', '← → 或 ↑↓ 调整；Slider 支持 Home / End、PageUp / PageDown', 'Base UI'],
+  ['Calendar', '方向键逐日移动，PageUp / PageDown 切月（Shift 切年），Home / End 跳到本周首尾', '自实现'],
   ['Dialog / Sheet', '打开时焦点锁在内部，Esc 关闭，关闭后焦点回到触发元素', 'Base UI'],
   ['Popover / PreviewCard / Tooltip', 'Popover 可键盘打开；Tooltip 在聚焦时显示；PreviewCard 仅悬停触发', 'Base UI'],
   ['Command', '↑↓ 选择、Enter 执行、Esc 关闭，⌘K / Ctrl+K 唤起', '自实现，role=listbox'],
   ['Toast', '通知区域为 live region，由屏幕阅读器播报', 'Base UI'],
   ['Accordion', 'Enter / 空格展开，↑↓ 在标题间移动', 'Base UI'],
   ['Pagination / Breadcrumb / Stepper', 'Tab 逐个聚焦；当前项带 aria-current', '自实现'],
-  ['DataTable', '排序表头与行选择均为原生按钮 / 复选框，可 Tab 操作', '自实现'],
+  ['DataTable', '排序表头与行选择均为原生按钮 / 复选框，可 Tab 操作，排序状态通过 aria-sort 播报', '自实现'],
 ];
 
-const todo = [
-  'Calendar 目前只能 Tab 逐日移动，还没有方向键、PageUp / PageDown 切月的网格导航',
-  'DataTable 的排序表头还没有设置 aria-sort',
-  'Chart 是纯视觉的，只标了 role=img，没有数据的文字替代，屏幕阅读器读不到具体数值',
+const notes = [
   '对比度按默认背景实测：次要文字浅色约 5.2:1、深色约 6:1，主按钮白字约 4.5:1，均达到 AA。换成自己的背景图或主色后需要重新检查',
   'Switch、Checkbox、Progress 等非文字的蓝色填充，与背景的对比度约 3:1，属于 WCAG 对界面组件的最低要求',
 ];
@@ -46,6 +44,10 @@ export default function A11yDoc() {
         </li>
         <li>系统开启“减少动态效果”时，所有过渡和动画时长会被压到几乎为 0。</li>
         <li>纯图标按钮都带 aria-label，错误提示带 role=alert。</li>
+        <li>
+          图表（BarChart / LineChart / DonutChart）带 <code className="font-mono text-primary">role="img"</code>
+          与包含数据摘要的 aria-label，屏幕阅读器可以读到具体数值。
+        </li>
       </ul>
 
       <h2 className="mb-3 mt-8 text-sm font-semibold">键盘操作一览</h2>
@@ -70,10 +72,10 @@ export default function A11yDoc() {
         </TableBody>
       </Table>
 
-      <h2 className="mb-3 mt-8 text-sm font-semibold">已知待改进</h2>
-      <Alert tone="warning" title="以下几点目前还没做到位或需要注意">
+      <h2 className="mb-3 mt-8 text-sm font-semibold">注意事项</h2>
+      <Alert tone="info" title="对比度说明">
         <ul className="mt-1 list-disc space-y-1 pl-4">
-          {todo.map((t) => (
+          {notes.map((t) => (
             <li key={t}>{t}</li>
           ))}
         </ul>

@@ -13,8 +13,9 @@ export interface BarChartProps {
 
 export function BarChart({ data, height = 180, className }: BarChartProps) {
   const max = Math.max(...data.map((d) => d.value), 1);
+  const summary = data.map((d) => `${d.label} ${d.value}`).join('，');
   return (
-    <div className={cn('w-full', className)}>
+    <div role="img" aria-label={`柱状图：${summary}`} className={cn('w-full', className)}>
       <div className="relative" style={{ height }}>
         {[0, 0.5, 1].map((t) => (
           <div
@@ -74,9 +75,10 @@ export function LineChart({ series, labels, height = 180, className }: LineChart
   const n = labels.length;
   const x = (i: number) => (i / (n - 1)) * 100;
   const y = (v: number) => 100 - ((v - min) / span) * 100;
+  const summary = series.map((s) => `${s.name}（${labels.map((l, i) => `${l} ${s.data[i]}`).join('，')}）`).join('；');
 
   return (
-    <div className={cn('w-full', className)}>
+    <div role="img" aria-label={`折线图：${summary}`} className={cn('w-full', className)}>
       <div className="mb-2 flex flex-wrap gap-3 text-xs text-muted">
         {series.map((s, i) => (
           <span key={s.name} className="flex items-center gap-1.5">
@@ -101,8 +103,12 @@ export function LineChart({ series, labels, height = 180, className }: LineChart
             style={{ top: `${t * 100}%` }}
           />
         ))}
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
-          <title>折线图</title>
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden
+          className="absolute inset-0 size-full overflow-visible"
+        >
           {series.map((s, i) => (
             <path
               key={s.name}
@@ -168,12 +174,12 @@ export interface DonutChartProps {
 
 export function DonutChart({ data, size = 140, center, className }: DonutChartProps) {
   const total = data.reduce((a, d) => a + d.value, 0) || 1;
+  const summary = data.map((d) => `${d.label} ${d.value}（${Math.round((d.value / total) * 100)}%）`).join('，');
   let acc = 0;
   return (
     <div className={cn('flex flex-wrap items-center gap-6', className)}>
       <div className="relative shrink-0" style={{ width: size, height: size }}>
-        <svg viewBox="0 0 40 40" className="size-full -rotate-90">
-          <title>环形图</title>
+        <svg viewBox="0 0 40 40" role="img" aria-label={`环形图：${summary}`} className="size-full -rotate-90">
           <circle cx="20" cy="20" r="15.915" fill="none" strokeWidth="5" className="stroke-glass-strong" />
           {data.map((d, i) => {
             const pct = (d.value / total) * 100;

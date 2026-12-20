@@ -1,5 +1,6 @@
+import dayjs, { type Dayjs } from 'dayjs';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState } from 'react';
+import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
 
 export interface CalendarProps {
@@ -10,33 +11,98 @@ export interface CalendarProps {
   className?: string;
 }
 
-const same = (a: Date, b: Date) =>
-  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
-const day0 = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const toDay = (d?: Date | Dayjs | null) => dayjs(d ?? undefined);
+const startOfDay = (d?: Date | Dayjs | null) => toDay(d).startOf('day');
 const WEEK = ['一', '二', '三', '四', '五', '六', '日'];
 
-/** 月历，周一为每周第一天 */
+/** 月历，周一为每周第一天；方向键逐日移动，PageUp / PageDown 切月（Shift 切年），Home / End 跳到本周首尾 */
 export function Calendar({ value, onValueChange, min, max, className }: CalendarProps) {
-  const [view, setView] = useState(() => {
-    const d = value ?? new Date();
-    return new Date(d.getFullYear(), d.getMonth(), 1);
+  const [view, setView] = useState(() => toDay(value).startOf('month'));
+  const [focus, setFocus] = useState(() => startOfDay(value));
+  const dayRefs = useRef(new Map<number, HTMLButtonElement>());
+  const pendingFocus = useRef<number | null>(null);
+
+  // 键盘移动后把焦点落到新日期上（可能需要先切换月份再渲染）
+  useEffect(() => {
+    if (pendingFocus.current === null) return;
+    const el = dayRefs.current.get(pendingFocus.current);
+    if (el) {
+      pendingFocus.current = null;
+      el.focus();
+    }
   });
-  const offset = (view.getDay() + 6) % 7;
-  const days = Array.from({ length: 42 }, (_, i) => new Date(view.getFullYear(), view.getMonth(), 1 - offset + i));
-  const today = new Date();
+
+  const offset = (view.day() + 6) % 7;
+  const days = Array.from({ length: 42 }, (_, i) => view.startOf('month').subtract(offset, 'day').add(i, 'day'));
+  const today = startOfDay();
+  const minDay = min ? startOfDay(min) : null;
+  const maxDay = max ? startOfDay(max) : null;
   const nav = 'focus-ring flex size-7 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-fg';
-  const shift = (n: number) => setView(new Date(view.getFullYear(), view.getMonth() + n, 1));
+
+  const isDisabled = (d: Dayjs) => (!!minDay && d.isBefore(minDay)) || (!!maxDay && d.isAfter(maxDay));
+
+  const shiftView = (n: number) => {
+    setView((v) => v.add(n, 'month'));
+    setFocus((f) => f.add(n, 'month'));
+  };
+
+  const focusDay = (next: Dayjs) => {
+    const d = next.startOf('day');
+    if (isDisabled(d)) return;
+    pendingFocus.current = d.valueOf();
+    setFocus(d);
+    if (!d.isSame(view, 'month')) setView(d.startOf('month'));
+  };
+
+  const onDayKey = (e: KeyboardEvent<HTMLButtonElement>, d: Dayjs) => {
+    const dow = (d.day() + 6) % 7;
+    let next: Dayjs;
+    switch (e.key) {
+      case 'ArrowLeft':
+        next = d.subtract(1, 'day');
+        break;
+      case 'ArrowRight':
+        next = d.add(1, 'day');
+        break;
+      case 'ArrowUp':
+        next = d.subtract(7, 'day');
+        break;
+      case 'ArrowDown':
+        next = d.add(7, 'day');
+        break;
+      case 'Home':
+        next = d.subtract(dow, 'day');
+        break;
+      case 'End':
+        next = d.add(6 - dow, 'day');
+        break;
+      case 'PageUp':
+        next = d.add(e.shiftKey ? -12 : -1, 'month');
+        break;
+      case 'PageDown':
+        next = d.add(e.shiftKey ? 12 : 1, 'month');
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    focusDay(next);
+  };
+
+  // 当 focus 不在当前 42 格里（或被禁用）时，把 Tab 入口让给第一个可选日期
+  const focusVisible = days.some((d) => d.isSame(focus, 'day') && !isDisabled(d));
+  const fallback = days.find((d) => !isDisabled(d));
 
   return (
     <div className={cn('w-[252px] select-none', className)}>
       <div className="mb-2 flex items-center justify-between">
-        <button type="button" className={nav} onClick={() => shift(-1)} aria-label="上个月">
+        <button type="button" className={nav} onClick={() => shiftView(-1)} aria-label="上个月">
           <ChevronLeft className="size-4" />
         </button>
-        <div className="text-[13px] font-medium tabular-nums">
-          {view.getFullYear()} 年 {view.getMonth() + 1} 月
+        <div className="text-[13px] font-medium tabular-nums" aria-live="polite">
+          {view.format('YYYY 年 M 月')}
         </div>
-        <button type="button" className={nav} onClick={() => shift(1)} aria-label="下个月">
+        <button type="button" className={nav} onClick={() => shiftView(1)} aria-label="下个月">
           <ChevronRight className="size-4" />
         </button>
       </div>
@@ -49,29 +115,42 @@ export function Calendar({ value, onValueChange, min, max, className }: Calendar
       </div>
       <div className="grid grid-cols-7 gap-y-0.5">
         {days.map((d) => {
-          const out = d.getMonth() !== view.getMonth();
-          const disabled = (min && day0(d) < day0(min)) || (max && day0(d) > day0(max));
-          const sel = value && same(d, value);
+          const out = !d.isSame(view, 'month');
+          const disabled = isDisabled(d);
+          const sel = !!value && d.isSame(value, 'day');
+          const tabbable =
+            (d.isSame(focus, 'day') && !disabled) || (!focusVisible && !!fallback && d.isSame(fallback, 'day'));
+          const key = d.valueOf();
           return (
             <button
-              key={d.getTime()}
+              key={key}
+              ref={(el) => {
+                if (el) dayRefs.current.set(key, el);
+                else dayRefs.current.delete(key);
+              }}
               type="button"
-              disabled={!!disabled}
-              aria-pressed={!!sel}
-              aria-label={`${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`}
+              disabled={disabled}
+              tabIndex={tabbable ? 0 : -1}
+              aria-pressed={sel}
+              aria-label={d.format('YYYY年M月D日')}
+              onFocus={() => {
+                if (!d.isSame(focus, 'day')) setFocus(d);
+              }}
+              onKeyDown={(e) => onDayKey(e, d)}
               onClick={() => {
-                onValueChange?.(d);
-                if (out) setView(new Date(d.getFullYear(), d.getMonth(), 1));
+                onValueChange?.(d.toDate());
+                setFocus(d);
+                if (out) setView(d.startOf('month'));
               }}
               className={cn(
                 'focus-ring mx-auto flex size-8 items-center justify-center rounded-lg text-[13px] tabular-nums transition-colors disabled:pointer-events-none disabled:opacity-30',
                 out && 'text-muted/50',
                 !sel && 'hover:bg-hover dark:hover:bg-glass-strong',
-                same(d, today) && !sel && 'border border-primary/60 text-primary',
+                d.isSame(today, 'day') && !sel && 'border border-primary/60 text-primary',
                 sel && 'bg-solid font-medium text-primary-fg',
               )}
             >
-              {d.getDate()}
+              {d.date()}
             </button>
           );
         })}

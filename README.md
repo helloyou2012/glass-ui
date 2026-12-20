@@ -42,7 +42,7 @@ CLI 位于 `cli/` 目录，目前从包内文件拷贝。使用前需要先把 `
 
 ### 2. 手动拷贝
 
-1. 安装依赖：`@base-ui/react`、`motion`、`lucide-react`、`clsx`、`tailwind-merge`；表单相关再加 `react-hook-form`、`zod`、`@hookform/resolvers`。
+1. 安装依赖：`@base-ui/react`、`motion`、`lucide-react`、`clsx`、`tailwind-merge`；日期组件再加 `dayjs`，表单相关再加 `react-hook-form`、`zod`、`@hookform/resolvers`。
 2. 拷贝 `src/styles.css` 中的设计令牌与 `@utility` 到全局样式，并保留 `@custom-variant dark`。
 3. 拷贝 `src/lib/cn.ts`，以及组件用到的 `theme.tsx`、`styles.ts`、`use-slider.tsx`。
 4. 在应用根部包上 Provider：
@@ -151,6 +151,6 @@ src/
 - 不使用投影；需要强调层级时用 `.glass-strong` 或 `.surface` 加 1px 边框。
 - 动画只用 motion 的弹簧或 CSS 的 `data-starting-style` / `data-ending-style`，并尊重系统的“减少动态效果”。
 
-## 已知不足
+## 注意事项
 
-见文档站“无障碍与键盘”页的“已知待改进”。
+对比度相关说明见文档站“无障碍与键盘”页的“注意事项”。
