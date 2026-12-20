@@ -17,6 +17,15 @@ npm run preview  # 预览构建产物
 
 文档站使用 react-router 的 history 路由：`/` 为首页，`/button`、`/theme` 等为文档页。部署到静态服务器时，需要把所有未匹配路径回退到 `index.html`。
 
+### 部署到 Cloudflare
+
+项目已配置 `wrangler.jsonc`（Cloudflare Workers 静态资源，`not_found_handling: "single-page-application"` 负责 history 路由回退）：
+
+```bash
+npx wrangler login   # 首次需要登录 Cloudflare 账号
+pnpm deploy          # 构建并部署
+```
+
 其他脚本：
 
 | 命令 | 说明 |
