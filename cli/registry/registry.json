@@ -1,0 +1,663 @@
+{
+  "components": {
+    "accordion": {
+      "file": "components/ui/accordion.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "alert": {
+      "file": "components/ui/alert.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "app-shell": {
+      "file": "components/ui/app-shell.tsx",
+      "npm": [
+        "lucide-react",
+        "motion"
+      ],
+      "components": [
+        "badge"
+      ],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "avatar": {
+      "file": "components/ui/avatar.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "badge": {
+      "file": "components/ui/badge.tsx",
+      "npm": [],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "bar-meter": {
+      "file": "components/ui/bar-meter.tsx",
+      "npm": [],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "breadcrumb": {
+      "file": "components/ui/breadcrumb.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": []
+    },
+    "button": {
+      "file": "components/ui/button.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "calendar": {
+      "file": "components/ui/calendar.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "card": {
+      "file": "components/ui/card.tsx",
+      "npm": [
+        "motion"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "carousel": {
+      "file": "components/ui/carousel.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "chart": {
+      "file": "components/ui/chart.tsx",
+      "npm": [
+        "motion"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "checkbox": {
+      "file": "components/ui/checkbox.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "color-picker": {
+      "file": "components/ui/color-picker.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [
+        "input"
+      ],
+      "lib": [
+        "lib/cn.ts",
+        "lib/color.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "combobox": {
+      "file": "components/ui/combobox.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "command": {
+      "file": "components/ui/command.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "components": [
+        "kbd"
+      ],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "context-menu": {
+      "file": "components/ui/context-menu.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [
+        "menu"
+      ],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "date-picker": {
+      "file": "components/ui/date-picker.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "components": [
+        "calendar"
+      ],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "dialog": {
+      "file": "components/ui/dialog.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "components": [],
+      "lib": []
+    },
+    "empty-state": {
+      "file": "components/ui/empty-state.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "file-upload": {
+      "file": "components/ui/file-upload.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "form": {
+      "file": "components/ui/form.tsx",
+      "npm": [
+        "motion",
+        "react-hook-form"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "input": {
+      "file": "components/ui/input.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "kanban": {
+      "file": "components/ui/kanban.tsx",
+      "npm": [
+        "@dnd-kit/core",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities"
+      ],
+      "components": [
+        "sortable"
+      ],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "kbd": {
+      "file": "components/ui/kbd.tsx",
+      "npm": [],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "layout": {
+      "file": "components/ui/layout.tsx",
+      "npm": [],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "menu": {
+      "file": "components/ui/menu.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "number-field": {
+      "file": "components/ui/number-field.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "otp-input": {
+      "file": "components/ui/otp-input.tsx",
+      "npm": [],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "pagination": {
+      "file": "components/ui/pagination.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [
+        "select"
+      ],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "popover": {
+      "file": "components/ui/popover.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "preview-card": {
+      "file": "components/ui/preview-card.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "progress": {
+      "file": "components/ui/progress.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": []
+    },
+    "radio-group": {
+      "file": "components/ui/radio-group.tsx",
+      "npm": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "rating": {
+      "file": "components/ui/rating.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "resizable": {
+      "file": "components/ui/resizable.tsx",
+      "npm": [],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "scroll-area": {
+      "file": "components/ui/scroll-area.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "segmented": {
+      "file": "components/ui/segmented.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/use-slider.tsx"
+      ]
+    },
+    "select": {
+      "file": "components/ui/select.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "separator": {
+      "file": "components/ui/separator.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "sheet": {
+      "file": "components/ui/sheet.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "skeleton": {
+      "file": "components/ui/skeleton.tsx",
+      "npm": [],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "slider": {
+      "file": "components/ui/slider.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "sortable": {
+      "file": "components/ui/sortable.tsx",
+      "npm": [
+        "@dnd-kit/core",
+        "@dnd-kit/sortable",
+        "@dnd-kit/utilities",
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "sparkline": {
+      "file": "components/ui/sparkline.tsx",
+      "npm": [],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "spinner": {
+      "file": "components/ui/spinner.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "stat": {
+      "file": "components/ui/stat.tsx",
+      "npm": [],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "stepper": {
+      "file": "components/ui/stepper.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "switch": {
+      "file": "components/ui/switch.tsx",
+      "npm": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "table": {
+      "file": "components/ui/table.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "components": [
+        "button",
+        "checkbox",
+        "input",
+        "pagination"
+      ],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "tabs": {
+      "file": "components/ui/tabs.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/use-slider.tsx"
+      ]
+    },
+    "tag-input": {
+      "file": "components/ui/tag-input.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "textarea": {
+      "file": "components/ui/textarea.tsx",
+      "npm": [],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "theme-toggle": {
+      "file": "components/ui/theme-toggle.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/theme.tsx",
+        "lib/use-slider.tsx"
+      ]
+    },
+    "timeline": {
+      "file": "components/ui/timeline.tsx",
+      "npm": [],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "toast": {
+      "file": "components/ui/toast.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": []
+    },
+    "tooltip": {
+      "file": "components/ui/tooltip.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": []
+    },
+    "tree": {
+      "file": "components/ui/tree.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "typography": {
+      "file": "components/ui/typography.tsx",
+      "npm": [],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    }
+  },
+  "lib": {
+    "lib/cn.ts": {
+      "npm": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "lib": []
+    },
+    "lib/color.ts": {
+      "npm": [],
+      "lib": []
+    },
+    "lib/styles.ts": {
+      "npm": [],
+      "lib": []
+    },
+    "lib/theme.tsx": {
+      "npm": [],
+      "lib": []
+    },
+    "lib/use-slider.tsx": {
+      "npm": [
+        "motion"
+      ],
+      "lib": []
+    }
+  },
+  "versions": {
+    "@base-ui/react": "^1.10.0",
+    "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
+    "react-hook-form": "^7.94.0",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.7.3"
+  }
+}

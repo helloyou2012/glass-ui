@@ -1,0 +1,110 @@
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+
+export type Theme = 'light' | 'dark' | 'system';
+export type Palette = 'blue' | 'graphite';
+export type Accent = 'default' | 'blue' | 'cyan' | 'violet' | 'green';
+
+export const THEME_STORAGE_KEY = 'glass-theme';
+export const PALETTE_STORAGE_KEY = 'glass-palette';
+export const ACCENT_STORAGE_KEY = 'glass-accent';
+
+const ACCENTS: Accent[] = ['default', 'blue', 'cyan', 'violet', 'green'];
+
+interface ThemeContextValue {
+  /** 外观模式：浅色 / 深色 / 跟随系统 */
+  theme: Theme;
+  /** 实际生效的外观（把 system 解析为 light 或 dark） */
+  resolved: 'light' | 'dark';
+  setTheme: (t: Theme) => void;
+  /** 配色主题：雾蓝 / 石墨 */
+  palette: Palette;
+  setPalette: (p: Palette) => void;
+  /** 全局主色覆盖：default 跟随配色主题，其余覆盖 primary / solid */
+  accent: Accent;
+  setAccent: (a: Accent) => void;
+}
+
+const Ctx = createContext<ThemeContextValue>({
+  theme: 'system',
+  resolved: 'light',
+  setTheme: () => {},
+  palette: 'blue',
+  setPalette: () => {},
+  accent: 'default',
+  setAccent: () => {},
+});
+
+const isTheme = (v: string | null): v is Theme => v === 'light' || v === 'dark' || v === 'system';
+const isPalette = (v: string | null): v is Palette => v === 'blue' || v === 'graphite';
+const isAccent = (v: string | null): v is Accent => v !== null && (ACCENTS as string[]).includes(v);
+
+const readStored = <T extends string>(key: string, valid: (v: string | null) => v is T, fallback: T): T => {
+  try {
+    const v = localStorage.getItem(key);
+    return valid(v) ? v : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+const prefersDark = () => typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
+const resolveTheme = (theme: Theme): 'light' | 'dark' =>
+  theme === 'dark' || (theme === 'system' && prefersDark()) ? 'dark' : 'light';
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [theme, setThemeState] = useState<Theme>(() => readStored(THEME_STORAGE_KEY, isTheme, 'system'));
+  const [palette, setPaletteState] = useState<Palette>(() => readStored(PALETTE_STORAGE_KEY, isPalette, 'blue'));
+  const [accent, setAccentState] = useState<Accent>(() => readStored(ACCENT_STORAGE_KEY, isAccent, 'default'));
+  const [resolved, setResolved] = useState<'light' | 'dark'>(() => resolveTheme(theme));
+
+  const setTheme = useCallback((t: Theme) => {
+    if (isTheme(t)) setThemeState(t);
+  }, []);
+  const setPalette = useCallback((p: Palette) => {
+    if (isPalette(p)) setPaletteState(p);
+  }, []);
+  const setAccent = useCallback((a: Accent) => {
+    if (isAccent(a)) setAccentState(a);
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const apply = () => {
+      const next = resolveTheme(theme);
+      root.classList.toggle('dark', next === 'dark');
+      root.dataset.theme = palette;
+      root.dataset.accent = accent;
+      root.style.colorScheme = next;
+      setResolved(next);
+    };
+    apply();
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+      localStorage.setItem(PALETTE_STORAGE_KEY, palette);
+      localStorage.setItem(ACCENT_STORAGE_KEY, accent);
+    } catch {}
+    if (theme !== 'system') return;
+    const mq = matchMedia('(prefers-color-scheme: dark)');
+    mq.addEventListener('change', apply);
+    return () => mq.removeEventListener('change', apply);
+  }, [theme, palette, accent]);
+
+  // 同步其他标签页里的切换
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === THEME_STORAGE_KEY && isTheme(e.newValue)) setThemeState(e.newValue);
+      else if (e.key === PALETTE_STORAGE_KEY && isPalette(e.newValue)) setPaletteState(e.newValue);
+      else if (e.key === ACCENT_STORAGE_KEY && isAccent(e.newValue)) setAccentState(e.newValue);
+    };
+    addEventListener('storage', onStorage);
+    return () => removeEventListener('storage', onStorage);
+  }, []);
+
+  return (
+    <Ctx.Provider value={{ theme, resolved, setTheme, palette, setPalette, accent, setAccent }}>
+      {children}
+    </Ctx.Provider>
+  );
+}
+
+export const useTheme = () => useContext(Ctx);

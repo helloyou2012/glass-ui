@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Glass UI</title>
+    <script>
+      try {
+        const t = localStorage.getItem("glass-theme") || "system";
+        const p = localStorage.getItem("glass-palette");
+        const a = localStorage.getItem("glass-accent");
+        const d = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        const root = document.documentElement;
+        root.classList.toggle("dark", d);
+        root.dataset.theme = p === "graphite" ? "graphite" : "blue";
+        root.dataset.accent = ["blue", "cyan", "violet", "green"].includes(a) ? a : "default";
+        if (localStorage.getItem("glass-transparency") === "off") root.dataset.glass = "off";
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

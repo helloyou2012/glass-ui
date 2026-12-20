@@ -1,0 +1,14 @@
+{
+  "name": "glass-ui",
+  "version": "0.1.0",
+  "description": "把 Glass UI 组件源码拷进你的项目的命令行工具",
+  "type": "module",
+  "bin": {
+    "glass-ui": "./bin/glass-ui.mjs"
+  },
+  "files": [
+    "bin",
+    "registry"
+  ],
+  "license": "MIT"
+}
