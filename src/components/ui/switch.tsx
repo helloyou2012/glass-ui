@@ -22,7 +22,7 @@ export function Switch({ label, className, id, ...props }: SwitchProps) {
       >
         <BaseSwitch.Thumb
           render={<motion.span layout transition={{ type: 'spring', stiffness: 600, damping: 32 }} />}
-          className="block size-3.5 rounded-full bg-white"
+          className="block size-3.5 rounded-full bg-white data-[checked]:bg-primary-fg"
         />
       </BaseSwitch.Root>
       {label}

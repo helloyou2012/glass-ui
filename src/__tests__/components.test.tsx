@@ -80,6 +80,12 @@ describe('Checkbox / Switch', () => {
     await userEvent.keyboard(' ');
     expect(fn).toHaveBeenCalledWith(true, expect.anything());
   });
+  it('Switch 开启时使用与轨道形成对比的前景色滑块', () => {
+    render(<Switch label="通知" defaultChecked />);
+    const s = screen.getByRole('switch');
+    expect(s).toHaveAttribute('data-checked');
+    expect(s.querySelector('span')).toHaveClass('data-[checked]:bg-primary-fg');
+  });
 });
 
 describe('Tabs', () => {
