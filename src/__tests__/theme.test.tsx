@@ -41,21 +41,26 @@ describe('ThemeProvider + ThemeToggle', () => {
     renderToggle();
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe('blue'));
     expect(screen.getByRole('radio', { name: '跟随系统' })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('radio', { name: '雾蓝' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('combobox', { name: '配色方案' })).toHaveTextContent('雾蓝');
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('system');
     expect(localStorage.getItem(PALETTE_STORAGE_KEY)).toBe('blue');
   });
 
-  it('切换外观与配色，并持久化', async () => {
+  it('切换外观与完整配色方案，并持久化', async () => {
     const user = userEvent.setup();
     renderToggle();
     await user.click(screen.getByRole('radio', { name: '深色' }));
     await waitFor(() => expect(document.documentElement.classList.contains('dark')).toBe(true));
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
 
-    await user.click(screen.getByRole('radio', { name: '石墨' }));
-    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('graphite'));
-    expect(localStorage.getItem(PALETTE_STORAGE_KEY)).toBe('graphite');
+    await user.click(screen.getByRole('combobox', { name: '配色方案' }));
+    await user.click(await screen.findByRole('option', { name: '青' }));
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('cyan'));
+    expect(localStorage.getItem(PALETTE_STORAGE_KEY)).toBe('cyan');
+    await user.click(screen.getByRole('combobox', { name: '配色方案' }));
+    await user.click(await screen.findByRole('option', { name: '石墨' }));
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe('slate'));
+    expect(localStorage.getItem(PALETTE_STORAGE_KEY)).toBe('slate');
 
     await user.click(screen.getByRole('radio', { name: '浅色' }));
     await waitFor(() => expect(document.documentElement.classList.contains('dark')).toBe(false));
@@ -63,20 +68,33 @@ describe('ThemeProvider + ThemeToggle', () => {
 
   it('读取已保存的配色与外观', async () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'dark');
-    localStorage.setItem(PALETTE_STORAGE_KEY, 'graphite');
+    localStorage.setItem(PALETTE_STORAGE_KEY, 'slate');
     renderToggle();
     await waitFor(() => {
       expect(document.documentElement.classList.contains('dark')).toBe(true);
-      expect(document.documentElement.dataset.theme).toBe('graphite');
+      expect(document.documentElement.dataset.theme).toBe('slate');
     });
     expect(screen.getByRole('radio', { name: '深色' })).toHaveAttribute('aria-checked', 'true');
-    expect(screen.getByRole('radio', { name: '石墨' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('combobox', { name: '配色方案' })).toHaveTextContent('石墨');
+  });
+
+  it('为七套完整配色提供可选项，并迁移旧版石墨偏好', async () => {
+    localStorage.setItem(PALETTE_STORAGE_KEY, 'graphite');
+    renderToggle();
+    await waitFor(() => {
+      expect(document.documentElement.dataset.theme).toBe('slate');
+      expect(localStorage.getItem(PALETTE_STORAGE_KEY)).toBe('slate');
+    });
+    await userEvent.click(screen.getByRole('combobox', { name: '配色方案' }));
+    for (const name of ['雾蓝', '青', '紫', '绿', '橙', '玫红', '石墨']) {
+      expect(screen.getByRole('option', { name })).toBeInTheDocument();
+    }
   });
 
   it('忽略无效的本地存储值', async () => {
     localStorage.setItem(THEME_STORAGE_KEY, 'neon');
     localStorage.setItem(PALETTE_STORAGE_KEY, 'sunset');
-    localStorage.setItem(ACCENT_STORAGE_KEY, 'pink');
+    localStorage.setItem(ACCENT_STORAGE_KEY, 'invalid');
     renderToggle();
     await waitFor(() => expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('system'));
     expect(localStorage.getItem(PALETTE_STORAGE_KEY)).toBe('blue');
@@ -137,17 +155,17 @@ describe('ThemeProvider + ThemeToggle', () => {
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe('blue'));
     act(() => {
       localStorage.setItem(THEME_STORAGE_KEY, 'dark');
-      localStorage.setItem(PALETTE_STORAGE_KEY, 'graphite');
+      localStorage.setItem(PALETTE_STORAGE_KEY, 'slate');
       localStorage.setItem(ACCENT_STORAGE_KEY, 'violet');
       dispatchEvent(new StorageEvent('storage', { key: THEME_STORAGE_KEY, newValue: 'dark' }));
-      dispatchEvent(new StorageEvent('storage', { key: PALETTE_STORAGE_KEY, newValue: 'graphite' }));
+      dispatchEvent(new StorageEvent('storage', { key: PALETTE_STORAGE_KEY, newValue: 'slate' }));
       dispatchEvent(new StorageEvent('storage', { key: ACCENT_STORAGE_KEY, newValue: 'violet' }));
     });
     await waitFor(() => {
       expect(document.documentElement.classList.contains('dark')).toBe(true);
-      expect(document.documentElement.dataset.theme).toBe('graphite');
+      expect(document.documentElement.dataset.theme).toBe('slate');
       expect(document.documentElement.dataset.accent).toBe('violet');
     });
-    expect(screen.getByRole('radio', { name: '石墨' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('combobox', { name: '配色方案' })).toHaveTextContent('石墨');
   });
 });

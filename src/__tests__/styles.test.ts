@@ -37,14 +37,19 @@ describe('毛玻璃降级样式', () => {
       expect(Math.abs(c - mix(+strong)[i])).toBeLessThanOrEqual(2);
     });
   });
-  it('石墨配色定义了浅色与深色两套变量及不透明等价色', () => {
-    for (const re of [
-      /html\[data-theme='graphite'\]\s*{[^}]*--glass-solid:[^}]*--glass-strong-solid:/s,
-      /html\[data-theme='graphite'\]\.dark\s*{[^}]*--glass-solid:[^}]*--glass-strong-solid:/s,
-    ])
-      expect(css).toMatch(re);
-    for (const name of ['--bg', '--fg', '--primary', '--success', '--warning', '--danger', '--glass', '--line'])
-      expect(css.match(new RegExp(`${name}:`, 'g'))?.length).toBeGreaterThanOrEqual(4);
+  it('七套配色都定义了浅色与深色完整主题变量', () => {
+    for (const theme of ['cyan', 'violet', 'green', 'orange', 'pink', 'slate']) {
+      for (const mode of ['', '.dark']) {
+        const match = css.match(new RegExp(`html\\[data-theme='${theme}'\\]${mode}\\s*{([^}]*)}`, 's'));
+        expect(match, `${theme}${mode}`).not.toBeNull();
+        for (const token of ['--bg:', '--fg:', '--primary:', '--glass:', '--surface:', '--glass-solid:'])
+          expect(match?.[1]).toContain(token);
+      }
+    }
+    for (const token of ['--bg:', '--fg:', '--primary:', '--glass:', '--surface:', '--glass-solid:']) {
+      expect(css.match(new RegExp(`:root\\s*{[^}]*${token}`, 's'))).not.toBeNull();
+      expect(css.match(new RegExp(`\\.dark\\s*{[^}]*${token}`, 's'))).not.toBeNull();
+    }
   });
   it('主色覆盖为四种 accent 定义了浅色与深色变量', () => {
     for (const name of ['blue', 'cyan', 'violet', 'green']) {

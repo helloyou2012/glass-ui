@@ -1,13 +1,23 @@
-import { FilePlus, Moon, Palette, Search, Settings, Users } from 'lucide-react';
+import { FilePlus, Moon, Palette as PaletteIcon, Search, Settings, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button, type CommandItem, CommandPalette, Kbd, useToast } from '../components/ui';
-import { useTheme } from '../lib/theme';
+import { type Palette, useTheme } from '../lib/theme';
 import { DocPage } from './DocPage';
 
 function Demo() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const { resolved, setTheme, palette, setPalette } = useTheme();
+  const nextPalettes: Record<Palette, Palette> = {
+    blue: 'cyan',
+    cyan: 'violet',
+    violet: 'green',
+    green: 'orange',
+    orange: 'pink',
+    pink: 'slate',
+    slate: 'blue',
+  };
+  const nextPalette = nextPalettes[palette];
   const items = useMemo<CommandItem[]>(
     () => [
       {
@@ -44,11 +54,11 @@ function Demo() {
       },
       {
         id: 'palette',
-        label: palette === 'graphite' ? '切换到雾蓝配色' : '切换到石墨配色',
-        icon: <Palette />,
+        label: '切换配色方案',
+        icon: <PaletteIcon />,
         group: '偏好设置',
-        keywords: 'palette theme color 配色 主题 雾蓝 石墨',
-        onSelect: () => setPalette(palette === 'graphite' ? 'blue' : 'graphite'),
+        keywords: 'palette theme color 配色 主题 雾蓝 青 紫 绿 橙 玫红 石墨',
+        onSelect: () => setPalette(nextPalette),
       },
       {
         id: 'settings',
@@ -59,7 +69,7 @@ function Demo() {
         onSelect: () => toast({ title: '打开设置' }),
       },
     ],
-    [resolved, setTheme, palette, setPalette, toast],
+    [resolved, setTheme, nextPalette, setPalette, toast],
   );
 
   return (
@@ -82,6 +92,16 @@ export default function CommandDoc() {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const { resolved, setTheme, palette, setPalette } = useTheme();
+  const nextPalettes: Record<Palette, Palette> = {
+    blue: 'cyan',
+    cyan: 'violet',
+    violet: 'green',
+    green: 'orange',
+    orange: 'pink',
+    pink: 'slate',
+    slate: 'blue',
+  };
+  const nextPalette = nextPalettes[palette];
   const items = useMemo<CommandItem[]>(
     () => [
       {
@@ -118,11 +138,11 @@ export default function CommandDoc() {
       },
       {
         id: "palette",
-        label: palette === "graphite" ? "切换到雾蓝配色" : "切换到石墨配色",
+        label: "切换配色方案",
         icon: <Palette />,
         group: "偏好设置",
-        keywords: "palette theme color 配色 主题 雾蓝 石墨",
-        onSelect: () => setPalette(palette === "graphite" ? "blue" : "graphite"),
+        keywords: "palette theme color 配色 主题 雾蓝 青 紫 绿 橙 玫红 石墨",
+        onSelect: () => setPalette(nextPalette),
       },
       {
         id: "settings",
@@ -133,7 +153,7 @@ export default function CommandDoc() {
         onSelect: () => toast({ title: "打开设置" }),
       },
     ],
-    [resolved, setTheme, palette, setPalette, toast],
+    [resolved, setTheme, nextPalette, setPalette, toast],
   );
 
   return (

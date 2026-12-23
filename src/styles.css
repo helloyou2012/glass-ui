@@ -59,8 +59,8 @@
   --glass-strong-solid: #27344b;
 }
 
-/* ───────── Graphite 配色：中性灰阶 + 低饱和语义色 ───────── */
-html[data-theme='graphite'] {
+/* ───────── 石墨配色：中性灰阶 + 低饱和语义色 ───────── */
+html[data-theme='slate'] {
   --bg: #f5f5f5;
   --bg-glow-1: rgba(0, 0, 0, 0);
   --bg-glow-2: rgba(0, 0, 0, 0);
@@ -82,7 +82,7 @@ html[data-theme='graphite'] {
   --glass-solid: #fcfcfc;
   --glass-strong-solid: #fefefe;
 }
-html[data-theme='graphite'].dark {
+html[data-theme='slate'].dark {
   --bg: #070707;
   --bg-glow-1: rgba(0, 0, 0, 0);
   --bg-glow-2: rgba(0, 0, 0, 0);
@@ -105,7 +105,229 @@ html[data-theme='graphite'].dark {
   --glass-strong-solid: #202020;
 }
 
-/* ───────── Accent 主色：全局覆盖当前配色主题的 primary / solid，写在后面对两套配色都生效 ───────── */
+/* ───────── 其余完整配色方案 ───────── */
+html[data-theme='cyan'] {
+  --bg: #edf7f9;
+  --bg-glow-1: rgba(10, 143, 179, 0.1);
+  --bg-glow-2: rgba(31, 181, 199, 0.07);
+  --fg: #12303a;
+  --muted: #4d6972;
+  --primary: #087b98;
+  --primary-hi: #0a8fb3;
+  --primary-fg: #ffffff;
+  --solid: #08758f;
+  --danger: #c53742;
+  --success: #18764f;
+  --warning: #9a5700;
+  --glass: rgb(255 255 255 / calc(0.54 * var(--k-opacity, 1)));
+  --glass-strong: rgb(255 255 255 / calc(0.84 * var(--k-opacity, 1)));
+  --hover: rgba(8, 123, 152, 0.06);
+  --fill: rgba(8, 123, 152, 0.06);
+  --line: rgba(23, 100, 120, 0.12);
+  --surface: #f5fbfc;
+  --glass-solid: #f6fafb;
+  --glass-strong-solid: #fcfefe;
+}
+html[data-theme='cyan'].dark {
+  --bg: #0d1d25;
+  --bg-glow-1: rgba(10, 143, 179, 0.13);
+  --bg-glow-2: rgba(31, 181, 199, 0.08);
+  --fg: #e8f5f7;
+  --muted: #94b5bd;
+  --primary: #50c8df;
+  --primary-hi: #8be0ec;
+  --primary-fg: #06232a;
+  --solid: #50c8df;
+  --danger: #ff7278;
+  --success: #55d39a;
+  --warning: #fbbf24;
+  --glass: rgb(255 255 255 / calc(0.06 * var(--k-opacity, 1)));
+  --glass-strong: rgb(74 150 168 / calc(0.22 * var(--k-opacity, 1)));
+  --hover: rgba(255, 255, 255, 0.06);
+  --fill: rgba(74, 150, 168, 0.2);
+  --line: rgba(255, 255, 255, 0.1);
+  --surface: #1a3440;
+  --glass-solid: #182b34;
+  --glass-strong-solid: #24424d;
+}
+html[data-theme='violet'] {
+  --bg: #f3f0fb;
+  --bg-glow-1: rgba(124, 92, 245, 0.1);
+  --bg-glow-2: rgba(168, 139, 255, 0.08);
+  --fg: #251a3b;
+  --muted: #665a7f;
+  --primary: #6941c6;
+  --primary-hi: #7c5cf5;
+  --primary-fg: #ffffff;
+  --solid: #6941c6;
+  --danger: #c53d53;
+  --success: #217956;
+  --warning: #9a5700;
+  --glass: rgb(255 255 255 / calc(0.52 * var(--k-opacity, 1)));
+  --glass-strong: rgb(255 255 255 / calc(0.84 * var(--k-opacity, 1)));
+  --hover: rgba(105, 65, 198, 0.06);
+  --fill: rgba(105, 65, 198, 0.06);
+  --line: rgba(83, 61, 137, 0.12);
+  --surface: #faf8fe;
+  --glass-solid: #f8f6fc;
+  --glass-strong-solid: #fdfcff;
+}
+html[data-theme='violet'].dark {
+  --bg: #171326;
+  --bg-glow-1: rgba(124, 92, 245, 0.14);
+  --bg-glow-2: rgba(168, 139, 255, 0.08);
+  --fg: #f1edfc;
+  --muted: #b0a4ca;
+  --primary: #b9a2ff;
+  --primary-hi: #d3c5ff;
+  --primary-fg: #1c1430;
+  --solid: #b9a2ff;
+  --danger: #ff7482;
+  --success: #55d39a;
+  --warning: #fbbf24;
+  --glass: rgb(255 255 255 / calc(0.06 * var(--k-opacity, 1)));
+  --glass-strong: rgb(143 120 190 / calc(0.2 * var(--k-opacity, 1)));
+  --hover: rgba(255, 255, 255, 0.06);
+  --fill: rgba(143, 120, 190, 0.2);
+  --line: rgba(255, 255, 255, 0.1);
+  --surface: #29213d;
+  --glass-solid: #211b31;
+  --glass-strong-solid: #302744;
+}
+html[data-theme='green'] {
+  --bg: #eff7f1;
+  --bg-glow-1: rgba(31, 157, 85, 0.1);
+  --bg-glow-2: rgba(93, 185, 125, 0.07);
+  --fg: #173626;
+  --muted: #536c5c;
+  --primary: #197a43;
+  --primary-hi: #1f9d55;
+  --primary-fg: #ffffff;
+  --solid: #197a43;
+  --danger: #c53742;
+  --success: #18764f;
+  --warning: #9a5700;
+  --glass: rgb(255 255 255 / calc(0.54 * var(--k-opacity, 1)));
+  --glass-strong: rgb(255 255 255 / calc(0.84 * var(--k-opacity, 1)));
+  --hover: rgba(25, 122, 67, 0.06);
+  --fill: rgba(25, 122, 67, 0.06);
+  --line: rgba(43, 107, 68, 0.12);
+  --surface: #f7fbf8;
+  --glass-solid: #f7faf8;
+  --glass-strong-solid: #fcfefd;
+}
+html[data-theme='green'].dark {
+  --bg: #102019;
+  --bg-glow-1: rgba(31, 157, 85, 0.13);
+  --bg-glow-2: rgba(93, 185, 125, 0.08);
+  --fg: #e8f5ec;
+  --muted: #9cb7a4;
+  --primary: #65d995;
+  --primary-hi: #9aebb8;
+  --primary-fg: #0c2b19;
+  --solid: #65d995;
+  --danger: #ff7278;
+  --success: #55d39a;
+  --warning: #fbbf24;
+  --glass: rgb(255 255 255 / calc(0.06 * var(--k-opacity, 1)));
+  --glass-strong: rgb(100 155 116 / calc(0.2 * var(--k-opacity, 1)));
+  --hover: rgba(255, 255, 255, 0.06);
+  --fill: rgba(100, 155, 116, 0.2);
+  --line: rgba(255, 255, 255, 0.1);
+  --surface: #1c3527;
+  --glass-solid: #192b20;
+  --glass-strong-solid: #284431;
+}
+html[data-theme='orange'] {
+  --bg: #fbf3eb;
+  --bg-glow-1: rgba(232, 89, 12, 0.1);
+  --bg-glow-2: rgba(244, 157, 78, 0.08);
+  --fg: #3c2616;
+  --muted: #77604a;
+  --primary: #a63c00;
+  --primary-hi: #bb4d08;
+  --primary-fg: #ffffff;
+  --solid: #a63c00;
+  --danger: #c53742;
+  --success: #18764f;
+  --warning: #9a5700;
+  --glass: rgb(255 255 255 / calc(0.55 * var(--k-opacity, 1)));
+  --glass-strong: rgb(255 255 255 / calc(0.85 * var(--k-opacity, 1)));
+  --hover: rgba(166, 60, 0, 0.06);
+  --fill: rgba(166, 60, 0, 0.06);
+  --line: rgba(130, 77, 35, 0.13);
+  --surface: #fdf8f2;
+  --glass-solid: #faf6f2;
+  --glass-strong-solid: #fdfcfa;
+}
+html[data-theme='orange'].dark {
+  --bg: #24180f;
+  --bg-glow-1: rgba(232, 89, 12, 0.14);
+  --bg-glow-2: rgba(244, 157, 78, 0.08);
+  --fg: #fbf0e5;
+  --muted: #c6a98d;
+  --primary: #ff9a61;
+  --primary-hi: #ffc09a;
+  --primary-fg: #351908;
+  --solid: #ff9a61;
+  --danger: #ff7278;
+  --success: #55d39a;
+  --warning: #fbbf24;
+  --glass: rgb(255 255 255 / calc(0.06 * var(--k-opacity, 1)));
+  --glass-strong: rgb(180 121 76 / calc(0.2 * var(--k-opacity, 1)));
+  --hover: rgba(255, 255, 255, 0.06);
+  --fill: rgba(180, 121, 76, 0.2);
+  --line: rgba(255, 255, 255, 0.1);
+  --surface: #3a291d;
+  --glass-solid: #302117;
+  --glass-strong-solid: #443022;
+}
+html[data-theme='pink'] {
+  --bg: #fbf0f4;
+  --bg-glow-1: rgba(214, 51, 108, 0.1);
+  --bg-glow-2: rgba(232, 125, 162, 0.08);
+  --fg: #3a1c29;
+  --muted: #7a5967;
+  --primary: #a61f52;
+  --primary-hi: #c12b65;
+  --primary-fg: #ffffff;
+  --solid: #a61f52;
+  --danger: #c53742;
+  --success: #18764f;
+  --warning: #9a5700;
+  --glass: rgb(255 255 255 / calc(0.54 * var(--k-opacity, 1)));
+  --glass-strong: rgb(255 255 255 / calc(0.84 * var(--k-opacity, 1)));
+  --hover: rgba(166, 31, 82, 0.06);
+  --fill: rgba(166, 31, 82, 0.06);
+  --line: rgba(124, 58, 83, 0.12);
+  --surface: #fdf7f9;
+  --glass-solid: #faf5f7;
+  --glass-strong-solid: #fdfbfc;
+}
+html[data-theme='pink'].dark {
+  --bg: #25141c;
+  --bg-glow-1: rgba(214, 51, 108, 0.14);
+  --bg-glow-2: rgba(232, 125, 162, 0.08);
+  --fg: #faedf2;
+  --muted: #c6a2b1;
+  --primary: #ff82ad;
+  --primary-hi: #ffb0ca;
+  --primary-fg: #351321;
+  --solid: #ff82ad;
+  --danger: #ff7278;
+  --success: #55d39a;
+  --warning: #fbbf24;
+  --glass: rgb(255 255 255 / calc(0.06 * var(--k-opacity, 1)));
+  --glass-strong: rgb(170 100 128 / calc(0.2 * var(--k-opacity, 1)));
+  --hover: rgba(255, 255, 255, 0.06);
+  --fill: rgba(170, 100, 128, 0.2);
+  --line: rgba(255, 255, 255, 0.1);
+  --surface: #3b2330;
+  --glass-solid: #301b26;
+  --glass-strong-solid: #472b39;
+}
+
+/* ───────── Accent 主色：覆盖当前完整配色方案的 primary / solid ───────── */
 html[data-accent='blue'] {
   --primary: #3d6bf5;
   --primary-hi: #6b93ff;
@@ -154,6 +376,42 @@ html[data-accent='green'].dark {
   --primary-fg: #ffffff;
   --solid: #1f9d55;
 }
+html[data-accent='orange'] {
+  --primary: #bb4d08;
+  --primary-hi: #e8590c;
+  --primary-fg: #ffffff;
+  --solid: #a63c00;
+}
+html[data-accent='orange'].dark {
+  --primary: #ff9a61;
+  --primary-hi: #ffc09a;
+  --primary-fg: #351908;
+  --solid: #a63c00;
+}
+html[data-accent='pink'] {
+  --primary: #b4235a;
+  --primary-hi: #d6336c;
+  --primary-fg: #ffffff;
+  --solid: #a61f52;
+}
+html[data-accent='pink'].dark {
+  --primary: #ff82ad;
+  --primary-hi: #ffb0ca;
+  --primary-fg: #351321;
+  --solid: #a61f52;
+}
+html[data-accent='slate'] {
+  --primary: #46505e;
+  --primary-hi: #556070;
+  --primary-fg: #ffffff;
+  --solid: #404854;
+}
+html[data-accent='slate'].dark {
+  --primary: #cbd5e1;
+  --primary-hi: #e2e8f0;
+  --primary-fg: #17191d;
+  --solid: #404854;
+}
 
 /* ───────── 代码配色：shiki 高亮与 CodeMirror 编辑器共用 ───────── */
 :root {
@@ -182,7 +440,7 @@ html[data-accent='green'].dark {
   --code-selection: rgba(91, 140, 255, 0.32);
   --code-active-line: rgba(255, 255, 255, 0.05);
 }
-html[data-theme='graphite'] {
+html[data-theme='slate'] {
   --code-comment: #737373;
   --code-keyword: #171717;
   --code-string: #0f7b5c;
@@ -193,7 +451,7 @@ html[data-theme='graphite'] {
   --code-selection: rgba(23, 23, 23, 0.15);
   --code-active-line: rgba(0, 0, 0, 0.04);
 }
-html[data-theme='graphite'].dark {
+html[data-theme='slate'].dark {
   --code-comment: #a1a1aa;
   --code-keyword: #f4f4f5;
   --code-string: #34d399;
@@ -298,8 +556,8 @@ body {
 @media (prefers-reduced-transparency: reduce) {
   html:root,
   html.dark,
-  html[data-theme='graphite'],
-  html[data-theme='graphite'].dark {
+  html[data-theme='slate'],
+  html[data-theme='slate'].dark {
     --blur: none;
     --blur-strong: none;
     --glass: var(--glass-solid);
@@ -309,8 +567,8 @@ body {
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   html:root,
   html.dark,
-  html[data-theme='graphite'],
-  html[data-theme='graphite'].dark {
+  html[data-theme='slate'],
+  html[data-theme='slate'].dark {
     --blur: none;
     --blur-strong: none;
     --glass: var(--glass-solid);
@@ -318,7 +576,7 @@ body {
   }
 }
 html[data-glass='off'],
-html[data-theme='graphite'][data-glass='off'] {
+html[data-theme='slate'][data-glass='off'] {
   --blur: none;
   --blur-strong: none;
   --glass: var(--glass-solid);
@@ -335,11 +593,11 @@ html[data-theme='graphite'][data-glass='off'] {
     --line: rgba(255, 255, 255, 0.45);
     --muted: #c4cee2;
   }
-  html[data-theme='graphite']:not(.dark) {
+  html[data-theme='slate']:not(.dark) {
     --line: rgba(0, 0, 0, 0.45);
     --muted: #404040;
   }
-  html[data-theme='graphite'].dark {
+  html[data-theme='slate'].dark {
     --line: rgba(255, 255, 255, 0.45);
     --muted: #d4d4d8;
   }

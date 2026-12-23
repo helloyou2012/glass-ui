@@ -47,6 +47,9 @@ function Demo() {
             { value: 'cyan', label: '青' },
             { value: 'violet', label: '紫' },
             { value: 'green', label: '绿' },
+            { value: 'orange', label: '橙' },
+            { value: 'pink', label: '玫红' },
+            { value: 'slate', label: '石墨' },
           ]}
         />
       </div>
@@ -70,7 +73,7 @@ export default function ThemeDoc() {
     <>
       <DocPage
         title="主题与定制"
-        description="所有颜色都是 src/styles.css 里的 CSS 变量：外观用 .dark 控制浅色 / 深色，配色用 html 上的 data-theme 在雾蓝（blue，默认）与石墨（graphite）之间切换，主色用 data-accent 全局覆盖（默认 / 蓝 / 青 / 紫 / 绿）。组件不写死颜色，只引用这些变量，所以改变量或换主题就能换整套外观。"
+        description="所有颜色都是 src/styles.css 里的 CSS 变量：外观用 .dark 控制浅色 / 深色，data-theme 可在雾蓝、青、紫、绿、橙、玫红、石墨七套完整配色之间切换；data-accent 可单独覆盖主色。组件不写死颜色，只引用这些变量，所以改变量或换主题就能换整套外观。"
         demo={<Demo />}
         demoCode={`const tokens = [
   ["bg", "页面背景"],
@@ -112,6 +115,9 @@ function Demo() {
             { value: "cyan", label: "青" },
             { value: "violet", label: "紫" },
             { value: "green", label: "绿" },
+            { value: "orange", label: "橙" },
+            { value: "pink", label: "玫红" },
+            { value: "slate", label: "石墨" },
           ]}
         />
       </div>
@@ -131,28 +137,18 @@ function Demo() {
 }
 
 <Demo />`}
-        code={`/* 配色主题：<html data-theme="blue"> 雾蓝（默认） / <html data-theme="graphite"> 石墨 */
-html[data-theme="graphite"] {
-  --bg: #f5f5f5; --fg: #171717; --primary: #171717;
-  --glass: rgba(255, 255, 255, 0.72); --line: rgba(0, 0, 0, 0.08);
-}
-html[data-theme="graphite"].dark {
-  --bg: #070707; --fg: #f4f4f5; --primary: #f4f4f5;
-  --glass: rgba(255, 255, 255, 0.06); --line: rgba(255, 255, 255, 0.08);
-}
+        code={`        /* 七套完整配色主题：<html data-theme="blue|cyan|violet|green|orange|pink|slate"> */
+html[data-theme="violet"] { --bg: #f3f0fb; --fg: #251a3b; --primary: #6941c6; }
+html[data-theme="violet"].dark { --bg: #171326; --fg: #f1edfc; --primary: #b9a2ff; }
 
-/* 主色覆盖：<html data-accent="default|blue|cyan|violet|green">，对两套配色全局生效 */
-html[data-accent="cyan"] {
-  --primary: #0a8fb3; --primary-hi: #2cc4e8; --primary-fg: #fff; --solid: #0a8fb3;
-}
-html[data-accent="cyan"].dark {
-  --primary: #2cc4e8; --primary-hi: #7fdcf2; --primary-fg: #fff; --solid: #0a8fb3;
-}
+/* 主色覆盖：<html data-accent="default|blue|cyan|violet|green|orange|pink|slate"> */
+html[data-accent="cyan"] { --primary: #0a8fb3; --primary-hi: #2cc4e8; --solid: #0a8fb3; }
+html[data-accent="cyan"].dark { --primary: #2cc4e8; --primary-hi: #7fdcf2; --solid: #0a8fb3; }
 
 /* 外观、配色、主色分别持久化到 localStorage
    glass-theme:   "light" | "dark" | "system"
-   glass-palette: "blue" | "graphite"
-   glass-accent:  "default" | "blue" | "cyan" | "violet" | "green" */
+   glass-palette: "blue" | "cyan" | "violet" | "green" | "orange" | "pink" | "slate"
+   glass-accent:  "default" | "blue" | "cyan" | "violet" | "green" | "orange" | "pink" | "slate" */
 
 /* 工具类 */
 .glass          半透明毛玻璃，用于平铺的卡片、输入框
@@ -170,13 +166,13 @@ html[data-accent="cyan"].dark {
           { name: '--danger / --success / --warning', type: 'color', desc: '语义色：错误、成功、警告' },
           {
             name: 'data-theme',
-            type: '"blue" | "graphite"',
-            desc: '配色主题，写在 <html> 上；blue 为默认雾蓝，graphite 为中性灰阶',
+            type: '"blue" | "cyan" | "violet" | "green" | "orange" | "pink" | "slate"',
+            desc: '完整配色主题，浅色 / 深色各自覆盖背景、文字、主色、玻璃和语义色',
           },
           {
             name: 'data-accent',
-            type: '"default" | "blue" | "cyan" | "violet" | "green"',
-            desc: '全局主色覆盖，写在 <html> 上；default 跟随配色主题',
+            type: '"default" | "blue" | "cyan" | "violet" | "green" | "orange" | "pink" | "slate"',
+            desc: '全局主色覆盖，写在 <html> 上；default 跟随完整配色主题',
           },
         ]}
       />

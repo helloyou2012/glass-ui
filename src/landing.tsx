@@ -192,8 +192,7 @@ export default function Landing({ onSearch }: { onSearch: () => void }) {
             <span className="text-primary">毛玻璃组件库</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base text-muted md:text-lg">
-            50
-            多个组件，统一的毛玻璃视觉语言，支持雾蓝与石墨两套配色。没有投影，浅色深色都好看，每个组件都有可运行的文档。
+            50 多个组件，统一的毛玻璃视觉语言，支持七套完整配色。没有投影，浅色深色都好看，每个组件都有可运行的文档。
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Button size="lg" icon={<ArrowRight className="size-4" />} onClick={() => go('start')}>

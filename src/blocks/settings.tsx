@@ -102,7 +102,7 @@ function Appearance() {
   const accent = (custom.accent ?? accentPresets[0].hex).toLowerCase();
   return (
     <div className="glass max-w-xl divide-y divide-line rounded-xl px-4">
-      <Row title="主题" desc="浅色、深色或跟随系统">
+      <Row title="主题" desc="外观模式与七套完整配色">
         <ThemeToggle />
       </Row>
       <Row title="主色">

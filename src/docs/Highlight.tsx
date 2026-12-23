@@ -4,7 +4,7 @@ import { cn } from '../lib/cn';
 
 const THEME_NAME = 'glass-ui';
 
-/** 颜色全部走 CSS 变量（与 CodeMirror 编辑器共用），随浅色 / 深色 / 雾蓝 / 石墨主题自动切换 */
+/** 颜色全部走 CSS 变量（与 CodeMirror 编辑器共用），随浅色 / 深色及七套配色主题自动切换 */
 const glassTheme: ThemeRegistration = {
   name: THEME_NAME,
   type: 'light',

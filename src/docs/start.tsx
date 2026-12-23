@@ -5,7 +5,7 @@ export default function StartDoc() {
   return (
     <DocPage
       title="快速开始"
-      description="Glass UI 基于 Base UI（无样式行为层）、Tailwind CSS v4、motion 与 lucide 构建，视觉为统一的毛玻璃质感，内置雾蓝与石墨两套配色主题。"
+      description="Glass UI 基于 Base UI（无样式行为层）、Tailwind CSS v4、motion 与 lucide 构建，视觉为统一的毛玻璃质感，内置雾蓝、青、紫、绿、橙、玫红、石墨七套配色主题。"
       demo={
         <div className="grid w-full gap-3 sm:grid-cols-3">
           {[
