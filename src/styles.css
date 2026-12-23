@@ -125,6 +125,12 @@ html[data-theme='slate'].dark [role='switch'][data-checked] > span {
   background-color: #09090b;
 }
 
+/* 浅色模式的 Tabs 标签栏使用无边框浅灰底 */
+html:not(.dark) [role='tablist'] {
+  background-color: #e5e7eb;
+  border: 0;
+}
+
 /* ───────── 其余完整配色方案 ───────── */
 html[data-theme='cyan'] {
   --bg: #edf7f9;
