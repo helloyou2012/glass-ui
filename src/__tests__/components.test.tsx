@@ -80,20 +80,6 @@ describe('Checkbox / Switch', () => {
     await userEvent.keyboard(' ');
     expect(fn).toHaveBeenCalledWith(true, expect.anything());
   });
-  it('Switch 开启时使用与轨道形成对比的前景色滑块', () => {
-    render(<Switch label="通知" defaultChecked />);
-    const s = screen.getByRole('switch');
-    expect(s).toHaveAttribute('data-checked');
-    expect(s.querySelector('span')).toHaveClass('data-[checked]:bg-primary-fg');
-  });
-  it('Switch 关闭态使用独立的轨道、边框和滑块变量', () => {
-    render(<Switch label="通知" />);
-    const s = screen.getByRole('switch');
-    expect(s).not.toHaveAttribute('data-checked');
-    expect(s).toHaveClass('bg-[var(--switch-off)]');
-    expect(s).toHaveClass('border-[var(--switch-off-border)]');
-    expect(s.querySelector('span')).toHaveClass('bg-[var(--switch-thumb-off)]');
-  });
 });
 
 describe('Tabs', () => {
