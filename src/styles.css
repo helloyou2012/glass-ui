@@ -104,6 +104,10 @@ html[data-theme='slate'].dark {
   --glass-solid: #161616;
   --glass-strong-solid: #202020;
 }
+html[data-theme='slate'].dark [role='switch']:not([data-checked]) {
+  background-color: #3f3f46;
+  border-color: #71717a;
+}
 
 /* ───────── 其余完整配色方案 ───────── */
 html[data-theme='cyan'] {

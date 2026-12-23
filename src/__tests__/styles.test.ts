@@ -51,6 +51,11 @@ describe('毛玻璃降级样式', () => {
       expect(css.match(new RegExp(`\\.dark\\s*{[^}]*${token}`, 's'))).not.toBeNull();
     }
   });
+  it('石墨深色主题为关闭态 Switch 提供清晰的轨道和边框', () => {
+    expect(css).toMatch(
+      /html\[data-theme='slate'\]\.dark \[role='switch'\]:not\(\[data-checked\]\)\s*{\s*background-color:\s*#3f3f46;\s*border-color:\s*#71717a;/,
+    );
+  });
   it('主色覆盖为四种 accent 定义了浅色与深色变量', () => {
     for (const name of ['blue', 'cyan', 'violet', 'green']) {
       expect(css).toMatch(new RegExp(`html\\[data-accent='${name}'\\]\\s*{[^}]*--primary:[^}]*--solid:`, 's'));
