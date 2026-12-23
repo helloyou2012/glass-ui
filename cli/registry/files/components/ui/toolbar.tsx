@@ -10,10 +10,14 @@ export function Toolbar({ className, ...p }: ComponentProps<typeof BaseToolbar.R
 }
 export interface ToolbarButtonProps extends Omit<ComponentProps<typeof BaseToolbar.Button>, 'render'> {
   pressed?: boolean;
+  /** 快捷键提示，拼进原生 tooltip */
+  shortcut?: string;
 }
-export function ToolbarButton({ pressed, className, ...p }: ToolbarButtonProps) {
+export function ToolbarButton({ pressed, shortcut, title, className, ...p }: ToolbarButtonProps) {
+  const label = title ?? p['aria-label'];
   return (
     <BaseToolbar.Button
+      title={label && shortcut ? `${label}（${shortcut}）` : label}
       aria-pressed={pressed}
       className={cn(
         'focus-ring flex h-[calc(var(--control-sm)-4px)] min-w-[calc(var(--control-sm)-4px)] items-center justify-center gap-1.5 rounded-md px-2 text-[13px] text-muted transition-colors hover:bg-hover hover:text-fg disabled:opacity-40 [&>svg]:size-4',
@@ -27,4 +31,6 @@ export function ToolbarButton({ pressed, className, ...p }: ToolbarButtonProps) 
 export const ToolbarSeparator = ({ className }: { className?: string }) => (
   <BaseToolbar.Separator className={cn('mx-1 h-4 w-px bg-line', className)} />
 );
+/** 把后面的内容推到工具栏末端 */
+export const ToolbarSpacer = () => <div aria-hidden className="flex-1" />;
 export const ToolbarGroup = BaseToolbar.Group;

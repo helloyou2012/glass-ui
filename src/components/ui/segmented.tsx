@@ -14,13 +14,22 @@ export interface SegmentedProps {
   onValueChange: (value: string) => void;
   size?: 'sm' | 'md';
   className?: string;
+  'aria-label'?: string;
 }
 
 /** 分段控件：用于模式、时间范围等互斥选项，选中块在选项间滑动 */
-export function Segmented({ options, value, onValueChange, size = 'md', className }: SegmentedProps) {
+export function Segmented({
+  options,
+  value,
+  onValueChange,
+  size = 'md',
+  className,
+  'aria-label': ariaLabel,
+}: SegmentedProps) {
   const { ref, indicator } = useSlider(value);
   return (
     <ToggleGroup
+      aria-label={ariaLabel}
       value={[value]}
       onValueChange={(g) => g[0] && onValueChange(g[0] as string)}
       className={cn('glass segmented relative inline-flex gap-0.5 rounded-lg p-0.5', className)}

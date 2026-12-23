@@ -47,21 +47,22 @@ function Profile() {
         </div>
       </div>
       <Fieldset legend="基本信息" description="这些信息会显示在你的公开主页上。">
-        <label className="flex flex-col gap-1.5 text-xs font-medium">
+        <label htmlFor="profile-name" className="flex flex-col gap-1.5 text-xs font-medium">
           姓名
-          <Input defaultValue="林晓" />
+          <Input id="profile-name" defaultValue="林晓" />
         </label>
-        <label className="flex flex-col gap-1.5 text-xs font-medium">
+        <label htmlFor="profile-email" className="flex flex-col gap-1.5 text-xs font-medium">
           邮箱
-          <Input type="email" defaultValue="linxiao@company.com" disabled />
+          <Input id="profile-email" type="email" defaultValue="linxiao@company.com" disabled />
         </label>
-        <label className="flex flex-col gap-1.5 text-xs font-medium">
+        <label htmlFor="profile-bio" className="flex flex-col gap-1.5 text-xs font-medium">
           个人简介
-          <Textarea defaultValue="专注于设计系统与前端工程。" />
+          <Textarea id="profile-bio" defaultValue="专注于设计系统与前端工程。" />
         </label>
-        <label className="flex flex-col gap-1.5 text-xs font-medium">
+        <label htmlFor="profile-language" className="flex flex-col gap-1.5 text-xs font-medium">
           语言
           <Select
+            id="profile-language"
             value={lang}
             onValueChange={setLang}
             options={[
@@ -101,7 +102,7 @@ function Appearance() {
   const accent = (custom.accent ?? accentPresets[0].hex).toLowerCase();
   return (
     <div className="glass max-w-xl divide-y divide-line rounded-xl px-4">
-      <Row title="主题" desc="浅色、深色或跟随系统">
+      <Row title="主题" desc="外观模式与七套完整配色">
         <ThemeToggle />
       </Row>
       <Row title="主色">

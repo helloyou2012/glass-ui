@@ -15,19 +15,18 @@ export function AvatarGroup({ people, max = 4, size = 'md', className }: AvatarG
   const ring = 'rounded-full bg-surface ring-2 ring-bg';
   const dim = { sm: 'size-6 text-[10px]', md: 'size-8 text-xs', lg: 'size-10 text-sm' }[size];
   return (
-    <div
-      role="group"
+    <ul
       aria-label={`${people.length} 位成员：${people.map((p) => p.name).join('、')}`}
-      className={cn('flex items-center -space-x-2', className)}
+      className={cn('m-0 flex list-none items-center -space-x-2 p-0', className)}
     >
       {shown.map((p) => (
-        <span key={p.name} className={ring}>
+        <li key={p.name} className={ring}>
           <Avatar name={p.name} src={p.src} size={size} />
-        </span>
+        </li>
       ))}
       {rest > 0 && (
-        <span className={cn(ring, 'flex items-center justify-center font-medium text-muted', dim)}>+{rest}</span>
+        <li className={cn(ring, 'flex items-center justify-center font-medium text-muted', dim)}>+{rest}</li>
       )}
-    </div>
+    </ul>
   );
 }

@@ -148,7 +148,8 @@ export function Calendar(props: CalendarProps) {
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-7 gap-y-0.5" onMouseLeave={() => setHover(null)}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: hover-only range preview; date buttons already support keyboard navigation */}
+      <div role="presentation" className="grid grid-cols-7 gap-y-0.5" onMouseLeave={() => setHover(null)}>
         {days.map((d) => {
           const out = !d.isSame(view, 'month');
           const disabled = isDisabled(d);

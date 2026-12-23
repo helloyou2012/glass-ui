@@ -632,3 +632,87 @@ html[data-theme='slate'][data-glass='off'] {
     --muted: #d4d4d8;
   }
 }
+
+/* Markdown / 富文本排版（Markdown、MarkdownEditor、ChatComposer 共用） */
+.gl-prose {
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.gl-prose > * + * {
+  margin-top: 0.6em;
+}
+.gl-prose h1 {
+  font-size: 1.5em;
+  font-weight: 600;
+}
+.gl-prose h2 {
+  font-size: 1.25em;
+  font-weight: 600;
+}
+.gl-prose h3 {
+  font-size: 1.1em;
+  font-weight: 600;
+}
+.gl-prose ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.gl-prose ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.gl-prose li.task-list-item {
+  list-style: none;
+  margin-left: -1.4em;
+}
+.gl-prose a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+.gl-prose blockquote {
+  border-left: 3px solid var(--line);
+  padding-left: 0.8em;
+  color: var(--muted);
+}
+.gl-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--hover);
+  border-radius: 4px;
+  padding: 0.1em 0.3em;
+}
+.gl-prose pre {
+  background: var(--hover);
+  border-radius: 8px;
+  padding: 0.8em 1em;
+  overflow-x: auto;
+}
+.gl-prose pre code {
+  background: none;
+  padding: 0;
+}
+.gl-prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+.gl-prose th,
+.gl-prose td {
+  border: 1px solid var(--line);
+  padding: 0.3em 0.7em;
+}
+.gl-prose hr {
+  border-color: var(--line);
+}
+.gl-mention {
+  color: var(--primary);
+  font-weight: 500;
+}
+.gl-composer p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
+}

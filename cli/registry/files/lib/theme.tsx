@@ -10,14 +10,15 @@ import {
 } from './customize';
 
 export type Theme = 'light' | 'dark' | 'system';
-export type Palette = 'blue' | 'graphite';
-export type Accent = 'default' | 'blue' | 'cyan' | 'violet' | 'green';
+export type Palette = 'blue' | 'cyan' | 'violet' | 'green' | 'orange' | 'pink' | 'slate';
+export type Accent = 'default' | 'blue' | 'cyan' | 'violet' | 'green' | 'orange' | 'pink' | 'slate';
 
 export const THEME_STORAGE_KEY = 'glass-theme';
 export const PALETTE_STORAGE_KEY = 'glass-palette';
 export const ACCENT_STORAGE_KEY = 'glass-accent';
 
-const ACCENTS: Accent[] = ['default', 'blue', 'cyan', 'violet', 'green'];
+const ACCENTS: Accent[] = ['default', 'blue', 'cyan', 'violet', 'green', 'orange', 'pink', 'slate'];
+const PALETTES: Palette[] = ['blue', 'cyan', 'violet', 'green', 'orange', 'pink', 'slate'];
 
 interface ThemeContextValue {
   /** 外观模式：浅色 / 深色 / 跟随系统 */
@@ -25,7 +26,7 @@ interface ThemeContextValue {
   /** 实际生效的外观（把 system 解析为 light 或 dark） */
   resolved: 'light' | 'dark';
   setTheme: (t: Theme) => void;
-  /** 配色主题：雾蓝 / 石墨 */
+  /** 完整配色主题 */
   palette: Palette;
   setPalette: (p: Palette) => void;
   /** 全局主色覆盖：default 跟随配色主题，其余覆盖 primary / solid */
@@ -51,8 +52,17 @@ const Ctx = createContext<ThemeContextValue>({
 });
 
 const isTheme = (v: string | null): v is Theme => v === 'light' || v === 'dark' || v === 'system';
-const isPalette = (v: string | null): v is Palette => v === 'blue' || v === 'graphite';
+const isPalette = (v: string | null): v is Palette => v !== null && (PALETTES as string[]).includes(v);
 const isAccent = (v: string | null): v is Accent => v !== null && (ACCENTS as string[]).includes(v);
+const readPalette = (): Palette => {
+  try {
+    const stored = localStorage.getItem(PALETTE_STORAGE_KEY);
+    if (stored === 'graphite') return 'slate';
+    return isPalette(stored) ? stored : 'blue';
+  } catch {
+    return 'blue';
+  }
+};
 
 const readStored = <T extends string>(key: string, valid: (v: string | null) => v is T, fallback: T): T => {
   try {
@@ -69,7 +79,7 @@ const resolveTheme = (theme: Theme): 'light' | 'dark' =>
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => readStored(THEME_STORAGE_KEY, isTheme, 'system'));
-  const [palette, setPaletteState] = useState<Palette>(() => readStored(PALETTE_STORAGE_KEY, isPalette, 'blue'));
+  const [palette, setPaletteState] = useState<Palette>(readPalette);
   const [accent, setAccentState] = useState<Accent>(() => readStored(ACCENT_STORAGE_KEY, isAccent, 'default'));
   const [resolved, setResolved] = useState<'light' | 'dark'>(() => resolveTheme(theme));
 
@@ -126,7 +136,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === THEME_STORAGE_KEY && isTheme(e.newValue)) setThemeState(e.newValue);
-      else if (e.key === PALETTE_STORAGE_KEY && isPalette(e.newValue)) setPaletteState(e.newValue);
+      else if (e.key === PALETTE_STORAGE_KEY && (isPalette(e.newValue) || e.newValue === 'graphite'))
+        setPaletteState(e.newValue === 'graphite' ? 'slate' : e.newValue);
       else if (e.key === ACCENT_STORAGE_KEY && isAccent(e.newValue)) setAccentState(e.newValue);
       else if (e.key === STORAGE_KEY) setCustomState(loadCustomization());
     };

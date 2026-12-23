@@ -103,11 +103,18 @@ export function BarChart({
       {series.length > 1 && <Legend series={series} />}
       <div className="flex" style={{ height }}>
         {showAxis && <YAxis ticks={ticks} min={min} max={max} format={yFormat} />}
-        <div className="relative flex-1" onMouseLeave={() => setHover(null)}>
+        {/* biome-ignore lint/a11y/noStaticElementInteractions: hover-only chart tooltip; the chart exposes its data through its accessible name */}
+        <div role="presentation" className="relative flex-1" onMouseLeave={() => setHover(null)}>
           <Grid ticks={ticks} min={min} max={max} />
           <div className="relative flex h-full items-end gap-2">
             {labels.map((lab, i) => (
-              <div key={lab} className="relative flex h-full flex-1 items-end" onMouseEnter={() => setHover(i)}>
+              // biome-ignore lint/a11y/noStaticElementInteractions: hovering a data category only updates the visual tooltip
+              <div
+                key={lab}
+                role="presentation"
+                className="relative flex h-full flex-1 items-end"
+                onMouseEnter={() => setHover(i)}
+              >
                 <div
                   className={cn('flex h-full w-full items-end', stacked ? 'flex-col-reverse justify-start' : 'gap-0.5')}
                 >

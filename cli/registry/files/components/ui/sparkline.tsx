@@ -28,7 +28,9 @@ export function Sparkline({ data, min, max, height = 48, fill = true, label, cla
       preserveAspectRatio="none"
       style={{ height }}
       className={cn('w-full overflow-visible text-primary', className)}
-      {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={!label}
     >
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">

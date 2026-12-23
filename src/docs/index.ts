@@ -70,6 +70,8 @@ export const docs: DocEntry[] = [
     Page: L(() => import('./date-range-picker')),
   },
   { id: 'time-picker', title: 'TimePicker 时间选择', group: '表单', Page: L(() => import('./time-picker')) },
+  { id: 'chat-composer', title: 'ChatComposer 对话输入', group: '表单', Page: L(() => import('./chat-composer')) },
+  { id: 'markdown-editor', title: 'MarkdownEditor 编辑器', group: '表单', Page: L(() => import('./markdown-editor')) },
   { id: 'table', title: 'Table 表格', group: '数据展示', Page: L(() => import('./table')) },
   { id: 'avatar', title: 'Avatar 头像', group: '数据展示', Page: L(() => import('./avatar')) },
   { id: 'skeleton', title: 'Skeleton 骨架屏', group: '数据展示', Page: L(() => import('./skeleton')) },

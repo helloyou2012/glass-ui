@@ -7,6 +7,7 @@ import {
   type ReactNode,
   type TdHTMLAttributes,
   type ThHTMLAttributes,
+  useCallback,
   useMemo,
   useState,
 } from 'react';
@@ -217,8 +218,10 @@ export function DataTable<T>({
   const detail = !!renderExpanded && !virtual;
   const fixed = !!resizable || columns.some((c) => c.width || c.sticky);
   const width = (c: Column<T>) => widths[c.key] ?? c.width ?? DEFAULT_W;
-  const text = (c: Column<T>, r: T) =>
-    c.filterValue ? c.filterValue(r) : String((r as Record<string, unknown>)[c.key] ?? '');
+  const text = useCallback(
+    (c: Column<T>, r: T) => (c.filterValue ? c.filterValue(r) : String((r as Record<string, unknown>)[c.key] ?? '')),
+    [],
+  );
   const activeFilters = Object.entries(filters).filter(([, v]) => v && v !== ALL).length + (query ? 1 : 0);
 
   const options = useMemo(
@@ -228,7 +231,6 @@ export function DataTable<T>({
           .filter((c) => c.filter === 'select')
           .map((c) => [c.key, [...new Set(data.map((r) => text(c, r)))].sort()]),
       ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [columns, data, text],
   );
 
@@ -250,7 +252,6 @@ export function DataTable<T>({
       out = [...out].sort((a, b) => (f(a) > f(b) ? 1 : f(a) < f(b) ? -1 : 0) * (sort.dir === 'asc' ? 1 : -1));
     }
     return out;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, columns, sort, filters, query, text, getSubRows]);
 
   const rh = virtual?.rowHeight ?? 40;
@@ -263,9 +264,11 @@ export function DataTable<T>({
     const walk = (r: T, level: number) => {
       const kids = getSubRows?.(r) ?? [];
       out.push({ row: r, level, hasKids: kids.length > 0 });
-      if (kids.length && expanded.has(rowKey(r))) kids.forEach((k) => walk(k, level + 1));
+      if (kids.length && expanded.has(rowKey(r))) {
+        for (const child of kids) walk(child, level + 1);
+      }
     };
-    list.forEach((r) => walk(r, 0));
+    for (const row of list) walk(row, 0);
     return out;
   };
   const pageRows = virtual ? rows : rows.slice(cur * pageSize, cur * pageSize + pageSize);
@@ -292,7 +295,10 @@ export function DataTable<T>({
   };
   const toggleAll = (on: boolean) => {
     const n = new Set(selected);
-    scopeKeys.forEach((k) => (on ? n.add(k) : n.delete(k)));
+    for (const key of scopeKeys) {
+      if (on) n.add(key);
+      else n.delete(key);
+    }
     update(n);
   };
   const toggleExpand = (k: string) =>
@@ -438,6 +444,7 @@ export function DataTable<T>({
               )}
             </div>
             {resizable && (
+              /* biome-ignore lint/a11y/useSemanticElements: a vertical separator is the correct role for a column resize handle */
               <div
                 role="separator"
                 aria-orientation="vertical"

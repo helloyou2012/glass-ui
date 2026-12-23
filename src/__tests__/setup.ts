@@ -41,3 +41,6 @@ class RO {
 (globalThis as unknown as { ResizeObserver: typeof RO }).ResizeObserver = RO;
 Element.prototype.scrollIntoView = () => {};
 Element.prototype.scrollTo = () => {};
+// CodeMirror 测量文字时用到，jsdom 没有实现
+Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+Range.prototype.getBoundingClientRect = () => new DOMRect();

@@ -4,6 +4,7 @@ import { Monitor, Moon, Sun } from 'lucide-react';
 import { cn } from '../../lib/cn';
 import { type Palette, type Theme, useTheme } from '../../lib/theme';
 import { useSlider } from '../../lib/use-slider';
+import { Select } from './select';
 
 const modes: { v: Theme; icon: typeof Sun; label: string }[] = [
   { v: 'light', icon: Sun, label: '浅色' },
@@ -11,9 +12,14 @@ const modes: { v: Theme; icon: typeof Sun; label: string }[] = [
   { v: 'dark', icon: Moon, label: '深色' },
 ];
 
-const palettes: { v: Palette; label: string; swatch: string }[] = [
-  { v: 'blue', label: '雾蓝', swatch: 'bg-[linear-gradient(135deg,#dbe8ff_0_50%,#3d6bf5_50%)]' },
-  { v: 'graphite', label: '石墨', swatch: 'bg-[linear-gradient(135deg,#f5f5f5_0_50%,#1c1c1e_50%)]' },
+const palettes: { value: Palette; label: string }[] = [
+  { value: 'blue', label: '雾蓝' },
+  { value: 'cyan', label: '青' },
+  { value: 'violet', label: '紫' },
+  { value: 'green', label: '绿' },
+  { value: 'orange', label: '橙' },
+  { value: 'pink', label: '玫红' },
+  { value: 'slate', label: '石墨' },
 ];
 
 const itemCls = 'focus-ring relative flex size-7 items-center justify-center rounded-md';
@@ -21,7 +27,6 @@ const itemCls = 'focus-ring relative flex size-7 items-center justify-center rou
 export function ThemeToggle() {
   const { theme, setTheme, palette, setPalette } = useTheme();
   const modeSlider = useSlider(theme);
-  const paletteSlider = useSlider(palette);
   return (
     <div className="inline-flex items-center gap-1.5">
       <RadioGroup
@@ -44,21 +49,13 @@ export function ThemeToggle() {
           </Radio.Root>
         ))}
       </RadioGroup>
-      <RadioGroup
-        className="glass relative inline-flex rounded-lg p-0.5"
-        aria-label="配色"
+      <Select
+        aria-label="配色方案"
         value={palette}
-        onValueChange={(v) => setPalette(v as Palette)}
-      >
-        {paletteSlider.indicator}
-        {palettes.map(({ v, label, swatch }) => (
-          <Radio.Root key={v} ref={paletteSlider.ref(v)} value={v} aria-label={label} title={label} className={itemCls}>
-            <span
-              className={cn('relative size-3.5 rounded-[4px] border border-black/15 dark:border-white/20', swatch)}
-            />
-          </Radio.Root>
-        ))}
-      </RadioGroup>
+        onValueChange={(v) => v && setPalette(v as Palette)}
+        options={palettes}
+        className="w-[88px]"
+      />
     </div>
   );
 }
