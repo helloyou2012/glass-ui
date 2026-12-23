@@ -125,14 +125,14 @@ html[data-theme='slate'].dark [role='switch'][data-checked] > span {
   background-color: #09090b;
 }
 
-/* 浅色模式的 Tabs 标签栏使用无边框浅灰底 */
+/* 浅色模式的 Tabs 与 Segmented 使用同色边框和更浅的灰底 */
 html:not(.dark) [role='tablist'] {
-  background-color: #e5e7eb;
-  border: 0;
+  background-color: #f3f4f6;
+  border: 1px solid #f3f4f6;
 }
 html:not(.dark) .segmented {
-  background-color: #e5e7eb;
-  border: 0;
+  background-color: #f3f4f6;
+  border: 1px solid #f3f4f6;
 }
 
 /* ───────── 其余完整配色方案 ───────── */
