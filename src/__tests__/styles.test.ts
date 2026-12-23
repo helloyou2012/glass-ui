@@ -51,9 +51,12 @@ describe('毛玻璃降级样式', () => {
       expect(css.match(new RegExp(`\\.dark\\s*{[^}]*${token}`, 's'))).not.toBeNull();
     }
   });
-  it('石墨深色主题为关闭态 Switch 提供清晰的轨道和边框', () => {
+  it('浅色和深色主题都为关闭态 Switch 提供独立的轨道、边框和滑块变量', () => {
+    expect(css).toMatch(/:root\s*{[^}]*--switch-off:[^}]*--switch-off-border:[^}]*--switch-thumb-off:/s);
+    expect(css).toMatch(/\.dark\s*{[^}]*--switch-off:[^}]*--switch-off-border:[^}]*--switch-thumb-off:/s);
+    expect(css).toMatch(/html\[data-theme='slate'\].*--switch-off:\s*#d4d4d8;.*--switch-thumb-off:\s*#52525b;/s);
     expect(css).toMatch(
-      /html\[data-theme='slate'\]\.dark \[role='switch'\]:not\(\[data-checked\]\)\s*{\s*background-color:\s*#3f3f46;\s*border-color:\s*#71717a;/,
+      /html\[data-theme='slate'\].*\.dark\s*{.*--switch-off:\s*#3f3f46;.*--switch-off-border:\s*#71717a;.*--switch-thumb-off:\s*#e4e4e7;/s,
     );
   });
   it('主色覆盖为四种 accent 定义了浅色与深色变量', () => {

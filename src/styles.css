@@ -33,6 +33,9 @@
   /* 降级用的不透明等价色：把 --glass / --glass-strong 叠在 --bg 上的实际效果压实，保证开关前后观感一致 */
   --glass-solid: #f7f8fb;
   --glass-strong-solid: #fcfcfd;
+  --switch-off: #d8dee8;
+  --switch-off-border: #9aa7ba;
+  --switch-thumb-off: #52617c;
   --blur: blur(calc(24px * var(--k-blur, 1))) saturate(160%);
   --blur-strong: blur(calc(32px * var(--k-blur, 1))) saturate(180%);
 }
@@ -57,6 +60,9 @@
   --surface: #243654;
   --glass-solid: #1e2633;
   --glass-strong-solid: #27344b;
+  --switch-off: #343d4d;
+  --switch-off-border: #66758f;
+  --switch-thumb-off: #d8deea;
 }
 
 /* ───────── 石墨配色：中性灰阶 + 低饱和语义色 ───────── */
@@ -81,6 +87,9 @@ html[data-theme='slate'] {
   --surface: #ffffff;
   --glass-solid: #fcfcfc;
   --glass-strong-solid: #fefefe;
+  --switch-off: #d4d4d8;
+  --switch-off-border: #a1a1aa;
+  --switch-thumb-off: #52525b;
 }
 html[data-theme='slate'].dark {
   --bg: #070707;
@@ -103,10 +112,9 @@ html[data-theme='slate'].dark {
   --surface: #1c1c1e;
   --glass-solid: #161616;
   --glass-strong-solid: #202020;
-}
-html[data-theme='slate'].dark [role='switch']:not([data-checked]) {
-  background-color: #3f3f46;
-  border-color: #71717a;
+  --switch-off: #3f3f46;
+  --switch-off-border: #71717a;
+  --switch-thumb-off: #e4e4e7;
 }
 
 /* ───────── 其余完整配色方案 ───────── */

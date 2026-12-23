@@ -15,14 +15,14 @@ export function Switch({ label, className, id, ...props }: SwitchProps) {
       <BaseSwitch.Root
         id={inputId}
         className={cn(
-          'focus-ring glass flex h-[18px] w-8 items-center justify-start rounded-full p-[2px] transition-colors data-[checked]:justify-end data-[checked]:border-primary data-[checked]:bg-primary data-[disabled]:opacity-50',
+          'focus-ring flex h-[18px] w-8 items-center justify-start rounded-full border p-[2px] transition-colors border-[var(--switch-off-border)] bg-[var(--switch-off)] data-[checked]:justify-end data-[checked]:border-primary data-[checked]:bg-primary data-[disabled]:opacity-50',
           className,
         )}
         {...props}
       >
         <BaseSwitch.Thumb
           render={<motion.span layout transition={{ type: 'spring', stiffness: 600, damping: 32 }} />}
-          className="block size-3.5 rounded-full bg-white data-[checked]:bg-primary-fg"
+          className="block size-3.5 rounded-full bg-[var(--switch-thumb-off)] shadow-sm data-[checked]:bg-primary-fg"
         />
       </BaseSwitch.Root>
       {label}
