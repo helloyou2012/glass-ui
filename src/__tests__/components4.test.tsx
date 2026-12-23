@@ -33,6 +33,50 @@ import { compactNumber, niceTicks } from '../lib/ticks';
 
 const d = (y: number, m: number, day: number) => new Date(y, m - 1, day);
 
+function ControlledRangeCalendar({ onChange }: { onChange: (range: DateRange) => void }) {
+  const [range, setRange] = useState<DateRange>({ from: null, to: null });
+  return (
+    <Calendar
+      mode="range"
+      range={range}
+      onRangeChange={(next) => {
+        setRange(next);
+        onChange(next);
+      }}
+    />
+  );
+}
+
+function ControlledDateRangePicker() {
+  const [value, setValue] = useState<DateRange>();
+  return <DateRangePicker value={value} onValueChange={setValue} />;
+}
+
+function ControlledTimePicker() {
+  const [value, setValue] = useState<string | null>('09:00');
+  return (
+    <>
+      <TimePicker value={value} onValueChange={setValue} />
+      <output data-testid="out">{value}</output>
+    </>
+  );
+}
+
+function ControlledAutocomplete() {
+  const [value, setValue] = useState('');
+  return (
+    <>
+      <Autocomplete
+        items={['北京', '上海', '广州', '深圳']}
+        value={value}
+        onValueChange={setValue}
+        placeholder="城市"
+      />
+      <output data-testid="out">{value}</output>
+    </>
+  );
+}
+
 describe('niceTicks', () => {
   it('常见区间得到 1/2/5 倍数的刻度', () => {
     expect(niceTicks(0, 100).ticks).toEqual([0, 50, 100]);
@@ -53,7 +97,9 @@ describe('niceTicks', () => {
       expect(min).toBeLessThanOrEqual(lo);
       expect(max).toBeGreaterThanOrEqual(hi);
       const step = ticks[1] - ticks[0];
-      ticks.forEach((t, i) => i && expect(t - ticks[i - 1]).toBeCloseTo(step, 8));
+      ticks.forEach((t, i) => {
+        if (i > 0) expect(t - ticks[i - 1]).toBeCloseTo(step, 8);
+      });
     }
   });
   it('compactNumber', () => {
@@ -85,7 +131,9 @@ describe('Chart 进阶', () => {
         ]}
       />,
     );
-    await userEvent.hover(screen.getAllByTestId('bar')[2].parentElement?.parentElement!);
+    const category = screen.getAllByTestId('bar')[2]?.parentElement?.parentElement;
+    if (!category) throw new Error('Expected the second chart category to render');
+    await userEvent.hover(category);
     expect(await screen.findAllByText('二月')).toHaveLength(2); // x 轴一处 + 悬停提示一处
     expect(screen.getByText('A 5')).toBeInTheDocument();
     expect(screen.getByText('B 1')).toBeInTheDocument();
@@ -118,21 +166,8 @@ describe('selectRange 与区间日历', () => {
     });
   });
   it('Calendar range：依次点击两天得到区间；区间内的天带 data-in-range', async () => {
-    function W({ onChange }: { onChange: (r: DateRange) => void }) {
-      const [r, setR] = useState<DateRange>({ from: null, to: null });
-      return (
-        <Calendar
-          mode="range"
-          range={r}
-          onRangeChange={(x) => {
-            setR(x);
-            onChange(x);
-          }}
-        />
-      );
-    }
     const fn = vi.fn();
-    render(<W onChange={fn} />);
+    render(<ControlledRangeCalendar onChange={fn} />);
     const now = new Date(),
       y = now.getFullYear(),
       m = now.getMonth() + 1;
@@ -173,11 +208,7 @@ describe('DateRangePicker / TimePicker', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: '今天' })).not.toBeInTheDocument());
   });
   it('DateRangePicker：手动点两天后确定，触发按钮显示区间', async () => {
-    function W() {
-      const [v, setV] = useState<DateRange>();
-      return <DateRangePicker value={v} onValueChange={setV} />;
-    }
-    render(<W />);
+    render(<ControlledDateRangePicker />);
     await userEvent.click(screen.getByRole('button', { name: /选择日期范围/ }));
     const n = new Date(),
       y = n.getFullYear(),
@@ -203,16 +234,7 @@ describe('DateRangePicker / TimePicker', () => {
     await waitFor(() => expect(screen.queryByRole('listbox', { name: '小时' })).not.toBeInTheDocument());
   });
   it('TimePicker：受控时分钟选择保留已选小时', async () => {
-    function W() {
-      const [v, setV] = useState<string | null>('09:00');
-      return (
-        <>
-          <TimePicker value={v} onValueChange={setV} />
-          <output data-testid="out">{v}</output>
-        </>
-      );
-    }
-    render(<W />);
+    render(<ControlledTimePicker />);
     await userEvent.click(screen.getByRole('button', { name: '09:00' }));
     await userEvent.click(
       within(await screen.findByRole('listbox', { name: '分钟' })).getByRole('option', { name: '45' }),
@@ -223,16 +245,7 @@ describe('DateRangePicker / TimePicker', () => {
 
 describe('Autocomplete', () => {
   it('输入过滤建议；点建议填入；也允许自由输入', async () => {
-    function W() {
-      const [v, setV] = useState('');
-      return (
-        <>
-          <Autocomplete items={['北京', '上海', '广州', '深圳']} value={v} onValueChange={setV} placeholder="城市" />
-          <output data-testid="out">{v}</output>
-        </>
-      );
-    }
-    render(<W />);
+    render(<ControlledAutocomplete />);
     const input = screen.getByPlaceholderText('城市');
     await userEvent.type(input, '海');
     expect((await screen.findAllByRole('option')).map((o) => o.textContent)).toEqual(['上海']);
@@ -347,9 +360,9 @@ describe('Menubar / NavigationMenu / Toolbar', () => {
 describe('小组件', () => {
   it('InputGroup：前后缀与错误态', () => {
     render(
-      <label>
+      <label htmlFor="test-input-group">
         网址
-        <InputGroup prefix="https://" suffix=".com" invalid defaultValue="glass" />
+        <InputGroup id="test-input-group" prefix="https://" suffix=".com" invalid defaultValue="glass" />
       </label>,
     );
     expect(screen.getByText('https://')).toBeInTheDocument();
@@ -377,7 +390,7 @@ describe('小组件', () => {
   it('AvatarGroup：超出折叠为 +N，整体有成员名单', () => {
     render(<AvatarGroup max={2} people={[{ name: '林晓' }, { name: '陈默' }, { name: '王岚' }, { name: '赵宁' }]} />);
     expect(screen.getByText('+2')).toBeInTheDocument();
-    expect(screen.getByRole('group')).toHaveAccessibleName('4 位成员：林晓、陈默、王岚、赵宁');
+    expect(screen.getByRole('list')).toHaveAccessibleName('4 位成员：林晓、陈默、王岚、赵宁');
   });
   it('CopyButton：写入剪贴板并显示“已复制”', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
@@ -402,9 +415,9 @@ describe('小组件', () => {
   it('axe：新增静态组件无违规', async () => {
     const { container } = render(
       <main>
-        <label>
+        <label htmlFor="test-input-group-amount">
           金额
-          <InputGroup prefix="¥" suffix="元" />
+          <InputGroup id="test-input-group-amount" prefix="¥" suffix="元" />
         </label>
         <Fieldset legend="通知">
           <label>

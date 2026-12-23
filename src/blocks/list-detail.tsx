@@ -134,17 +134,19 @@ export default function ListDetailPage() {
               <h1 className="mt-2 text-xl font-semibold tracking-tight">{cur.title}</h1>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5 text-xs font-medium">
+              <label htmlFor="issue-status" className="flex flex-col gap-1.5 text-xs font-medium">
                 状态
                 <Select
+                  id="issue-status"
                   value={cur.status}
                   onValueChange={(v) => v && patch(cur.id, { status: v as Status })}
                   options={statuses}
                 />
               </label>
-              <label className="flex flex-col gap-1.5 text-xs font-medium">
+              <label htmlFor="issue-assignee" className="flex flex-col gap-1.5 text-xs font-medium">
                 负责人
                 <Combobox
+                  id="issue-assignee"
                   options={people}
                   value={cur.assignee}
                   onValueChange={(v) => v && patch(cur.id, { assignee: v })}

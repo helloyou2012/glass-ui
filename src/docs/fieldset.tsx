@@ -11,9 +11,9 @@ export default function FieldsetDoc() {
           <Fieldset legend="通知方式" description="选择你希望收到通知的渠道。">
             <Checkbox label="邮件" defaultChecked />
             <Checkbox label="短信" />
-            <label className="flex flex-col gap-1.5 text-xs font-medium">
+            <label htmlFor="backup-email" className="flex flex-col gap-1.5 text-xs font-medium">
               备用邮箱
-              <Input type="email" placeholder="backup@company.com" />
+              <Input id="backup-email" type="email" placeholder="backup@company.com" />
             </label>
           </Fieldset>
         </div>

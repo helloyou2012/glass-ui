@@ -34,7 +34,7 @@ export function CircularProgress({
       className={cn('relative inline-flex items-center justify-center', className)}
       style={{ width: size, height: size }}
     >
-      <svg width={size} height={size} className={cn('-rotate-90', indeterminate && 'animate-spin')}>
+      <svg aria-hidden="true" width={size} height={size} className={cn('-rotate-90', indeterminate && 'animate-spin')}>
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className="stroke-glass-strong" />
         <circle
           cx={size / 2}

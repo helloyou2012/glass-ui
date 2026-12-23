@@ -49,15 +49,21 @@ export function ImagePreview({ src, alt, className, imgClassName, children }: Im
               className="fixed inset-0 z-50 flex items-center justify-center overflow-auto p-4 outline-none"
             >
               <BaseDialog.Title className="sr-only">{alt}</BaseDialog.Title>
-              <img
-                src={src}
-                alt={alt}
+              <button
+                type="button"
+                aria-label={zoom ? '还原图片' : '放大图片'}
                 onClick={() => setZoom((z) => !z)}
-                className={cn(
-                  'max-h-full max-w-full rounded-lg object-contain transition-transform duration-200',
-                  zoom ? 'scale-150 cursor-zoom-out' : 'cursor-zoom-in',
-                )}
-              />
+                className="focus-ring border-0 bg-transparent p-0"
+              >
+                <img
+                  src={src}
+                  alt={alt}
+                  className={cn(
+                    'max-h-full max-w-full rounded-lg object-contain transition-transform duration-200',
+                    zoom ? 'scale-150 cursor-zoom-out' : 'cursor-zoom-in',
+                  )}
+                />
+              </button>
               <div className="fixed right-4 top-4 flex gap-2">
                 <button
                   type="button"

@@ -26,7 +26,10 @@ describe('主题定制器', () => {
     expect(root().getPropertyValue('--solid')).toMatch(/^#[0-9a-f]{6}$/);
     expect(screen.getByRole('button', { name: '主色 紫' })).toHaveAttribute('aria-pressed', 'true');
     expect(document.body.textContent).toContain('--primary:');
-    expect(JSON.parse(localStorage.getItem('glass-custom')!).accent).toBe('#7c5cf5');
+    const saved = localStorage.getItem('glass-custom');
+    expect(saved).not.toBeNull();
+    if (!saved) throw new Error('Expected the selected theme to be persisted');
+    expect(JSON.parse(saved).accent).toBe('#7c5cf5');
     await userEvent.click(screen.getByRole('button', { name: '主色 蓝' }));
     expect(root().getPropertyValue('--primary')).toBe('');
   });
