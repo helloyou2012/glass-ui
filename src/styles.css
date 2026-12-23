@@ -105,14 +105,15 @@ html[data-theme='slate'].dark {
   --glass-strong-solid: #202020;
 }
 
-/* 石墨主题的开关关闭态：浅色灰轨道 + 白滑块，深色灰轨道 + 深色滑块对比 */
-html[data-theme='slate'] [role='switch']:not([data-checked]) {
+/* 浅色主题的开关关闭态统一使用浅灰轨道和白色滑块 */
+html:not(.dark) [role='switch']:not([data-checked]) {
   background-color: #e5e7eb;
   border: 1px solid #d1d5db;
 }
-html[data-theme='slate'] [role='switch']:not([data-checked]) > span {
+html:not(.dark) [role='switch']:not([data-checked]) > span {
   background-color: #ffffff;
 }
+/* 石墨深色主题需要额外提高开关状态对比 */
 html[data-theme='slate'].dark [role='switch']:not([data-checked]) {
   background-color: #3f3f46;
   border: 1px solid #71717a;
