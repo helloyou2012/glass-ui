@@ -54,8 +54,8 @@ describe('毛玻璃降级样式', () => {
   it('仅石墨主题为关闭态 Switch 提供浅色 / 深色对比色', () => {
     expect(css).toMatch(/html\[data-theme='slate'\]\s*\[role='switch'\]:not\(\[data-checked\]\)\s*{/);
     expect(css).toMatch(/html\[data-theme='slate'\]\.dark\s*\[role='switch'\]:not\(\[data-checked\]\)\s*{/);
-    expect(css).toContain('background-color: #d4d4d8');
-    expect(css).toContain('border: 1px solid #a1a1aa');
+    expect(css).toContain('background-color: #e5e7eb');
+    expect(css).toContain('border: 1px solid #d1d5db');
     expect(css).toContain('background-color: #3f3f46');
     expect(css).toContain('border: 1px solid #71717a');
     expect(css).toContain('background-color: #09090b');

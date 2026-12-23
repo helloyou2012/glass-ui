@@ -107,8 +107,8 @@ html[data-theme='slate'].dark {
 
 /* 石墨主题的开关关闭态：浅色灰轨道 + 白滑块，深色灰轨道 + 深色滑块对比 */
 html[data-theme='slate'] [role='switch']:not([data-checked]) {
-  background-color: #d4d4d8;
-  border: 1px solid #a1a1aa;
+  background-color: #e5e7eb;
+  border: 1px solid #d1d5db;
 }
 html[data-theme='slate'] [role='switch']:not([data-checked]) > span {
   background-color: #ffffff;
