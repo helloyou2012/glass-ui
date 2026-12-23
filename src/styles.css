@@ -108,7 +108,7 @@ html[data-theme='slate'].dark {
 /* 浅色主题的开关关闭态统一使用浅灰轨道和白色滑块 */
 html:not(.dark) [role='switch']:not([data-checked]) {
   background-color: #e5e7eb;
-  border: 1px solid #d1d5db;
+  border: 0;
 }
 html:not(.dark) [role='switch']:not([data-checked]) > span {
   background-color: #ffffff;

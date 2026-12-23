@@ -56,7 +56,7 @@ describe('毛玻璃降级样式', () => {
     expect(css).toMatch(/html:not\(\.dark\)\s*\[role='switch'\]:not\(\[data-checked\]\)\s*> span\s*{/);
     expect(css).toMatch(/html\[data-theme='slate'\]\.dark\s*\[role='switch'\]:not\(\[data-checked\]\)\s*{/);
     expect(css).toContain('background-color: #e5e7eb');
-    expect(css).toContain('border: 1px solid #d1d5db');
+    expect(css).toMatch(/html:not\(\.dark\)\s*\[role='switch'\]:not\(\[data-checked\]\)\s*{[^}]*border:\s*0;/);
     expect(css).toContain('background-color: #3f3f46');
     expect(css).toContain('border: 1px solid #71717a');
     expect(css).toContain('background-color: #09090b');
