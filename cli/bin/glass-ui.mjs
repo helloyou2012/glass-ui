@@ -22,6 +22,7 @@ const help = `glass-ui —— 把组件源码拷进你的项目
   glass-ui init [--dir src]             写入样式令牌 glass.css 与基础 lib（cn、theme）
   glass-ui add <组件...> [--dir src]    添加组件及其依赖的组件、lib 文件
   glass-ui add --all                    添加全部组件
+  glass-ui add-block <模板...>          添加页面模板及其依赖的组件
 
 选项
   --dir <路径>     源码根目录，默认 ./src（组件会放在 <dir>/components/ui，lib 放在 <dir>/lib）
@@ -39,10 +40,10 @@ const write = (rel, from = rel) => {
   return 'write';
 };
 
-const resolveAll = (list) => {
+const resolveAll = (list, extra = { npm: [], lib: [] }) => {
   const comps = new Set(),
-    libs = new Set(),
-    npm = new Set();
+    libs = new Set(extra.lib),
+    npm = new Set(extra.npm);
   const visit = (n) => {
     if (comps.has(n)) return;
     const c = registry.components[n];
@@ -96,7 +97,7 @@ if (cmd === 'list') {
 } else if (cmd === 'init') {
   const need = resolveAll([]);
   console.log('初始化：');
-  report(['glass.css', 'lib/cn.ts', 'lib/theme.tsx', 'lib/styles.ts']);
+  report(['glass.css', 'lib/cn.ts', 'lib/theme.tsx', 'lib/customize.ts', 'lib/accent.ts', 'lib/styles.ts']);
   install(['clsx', 'tailwind-merge', ...need.npm]);
   console.log(`
 接下来：
@@ -114,6 +115,22 @@ if (cmd === 'list') {
     `添加 ${r.comps.length} 个组件${r.comps.length > list.length ? `（含依赖：${r.comps.filter((c) => !list.includes(c)).join(', ')}）` : ''}：`,
   );
   report([...r.comps.map((c) => registry.components[c].file), ...r.libs]);
+  if (!existsSync(join(dir, 'glass.css'))) console.log('  提示：还没有 glass.css，请先运行 glass-ui init 写入样式令牌');
+  install(['clsx', 'tailwind-merge', ...r.npm]);
+} else if (cmd === 'add-block') {
+  const available = Object.keys(registry.blocks).join(', ');
+  const bad = names.filter((n) => !registry.blocks[n]);
+  if (!names.length || bad.length) {
+    console.error(`${bad.length ? `找不到模板“${bad.join(', ')}”` : '请指定模板名'}。可选：${available}`);
+    process.exit(1);
+  }
+  const blocks = names.map((n) => registry.blocks[n]);
+  const r = resolveAll([...new Set(blocks.flatMap((b) => b.components))], {
+    npm: blocks.flatMap((b) => b.npm),
+    lib: blocks.flatMap((b) => b.lib),
+  });
+  console.log(`添加 ${names.length} 个页面模板，依赖 ${r.comps.length} 个组件：`);
+  report([...blocks.map((b) => b.file), ...r.comps.map((n) => registry.components[n].file), ...r.libs]);
   if (!existsSync(join(dir, 'glass.css'))) console.log('  提示：还没有 glass.css，请先运行 glass-ui init 写入样式令牌');
   install(['clsx', 'tailwind-merge', ...r.npm]);
 } else console.log(help);

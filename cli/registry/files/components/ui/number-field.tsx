@@ -17,12 +17,13 @@ export interface NumberFieldProps {
 }
 
 export function NumberField({ className, invalid, id, onValueChange, ...props }: NumberFieldProps) {
-  const step = 'flex size-8 items-center justify-center text-muted transition-colors hover:text-fg disabled:opacity-40';
+  const step =
+    'flex size-(--control-md) items-center justify-center text-muted transition-colors hover:text-fg disabled:opacity-40';
   return (
     <BaseNumberField.Root onValueChange={(v) => onValueChange?.(v)} {...props}>
       <BaseNumberField.Group
         className={cn(
-          'glass inline-flex h-8 items-center overflow-hidden rounded-lg focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/40',
+          'glass inline-flex h-(--control-md) items-center overflow-hidden rounded-lg focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/40',
           invalid && invalidCls,
           className,
         )}

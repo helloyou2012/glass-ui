@@ -1,4 +1,13 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import {
+  applyCustomization,
+  type Customization,
+  customVars,
+  defaultCustomization,
+  loadCustomization,
+  STORAGE_KEY,
+  VARS_STORAGE_KEY,
+} from './customize';
 
 export type Theme = 'light' | 'dark' | 'system';
 export type Palette = 'blue' | 'graphite';
@@ -22,6 +31,10 @@ interface ThemeContextValue {
   /** 全局主色覆盖：default 跟随配色主题，其余覆盖 primary / solid */
   accent: Accent;
   setAccent: (a: Accent) => void;
+  /** 进阶定制：任意主色、圆角、密度、毛玻璃强度 */
+  custom: Customization;
+  setCustom: (patch: Partial<Customization>) => void;
+  resetCustom: () => void;
 }
 
 const Ctx = createContext<ThemeContextValue>({
@@ -32,6 +45,9 @@ const Ctx = createContext<ThemeContextValue>({
   setPalette: () => {},
   accent: 'default',
   setAccent: () => {},
+  custom: defaultCustomization,
+  setCustom: () => {},
+  resetCustom: () => {},
 });
 
 const isTheme = (v: string | null): v is Theme => v === 'light' || v === 'dark' || v === 'system';
@@ -56,6 +72,23 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [palette, setPaletteState] = useState<Palette>(() => readStored(PALETTE_STORAGE_KEY, isPalette, 'blue'));
   const [accent, setAccentState] = useState<Accent>(() => readStored(ACCENT_STORAGE_KEY, isAccent, 'default'));
   const [resolved, setResolved] = useState<'light' | 'dark'>(() => resolveTheme(theme));
+
+  const [custom, setCustomState] = useState<Customization>(loadCustomization);
+  const setCustom = useCallback((patch: Partial<Customization>) => setCustomState((c) => ({ ...c, ...patch })), []);
+  const resetCustom = useCallback(() => setCustomState(defaultCustomization), []);
+
+  // 主色在浅色 / 深色下取值不同，所以随 resolved 一起重新计算
+  useEffect(() => {
+    const dark = resolved === 'dark';
+    applyCustomization(custom, dark);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(custom));
+      localStorage.setItem(
+        VARS_STORAGE_KEY,
+        JSON.stringify({ light: customVars(custom, false), dark: customVars(custom, true) }),
+      );
+    } catch {}
+  }, [custom, resolved]);
 
   const setTheme = useCallback((t: Theme) => {
     if (isTheme(t)) setThemeState(t);
@@ -95,13 +128,27 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       if (e.key === THEME_STORAGE_KEY && isTheme(e.newValue)) setThemeState(e.newValue);
       else if (e.key === PALETTE_STORAGE_KEY && isPalette(e.newValue)) setPaletteState(e.newValue);
       else if (e.key === ACCENT_STORAGE_KEY && isAccent(e.newValue)) setAccentState(e.newValue);
+      else if (e.key === STORAGE_KEY) setCustomState(loadCustomization());
     };
     addEventListener('storage', onStorage);
     return () => removeEventListener('storage', onStorage);
   }, []);
 
   return (
-    <Ctx.Provider value={{ theme, resolved, setTheme, palette, setPalette, accent, setAccent }}>
+    <Ctx.Provider
+      value={{
+        theme,
+        resolved,
+        setTheme,
+        palette,
+        setPalette,
+        accent,
+        setAccent,
+        custom,
+        setCustom,
+        resetCustom,
+      }}
+    >
       {children}
     </Ctx.Provider>
   );

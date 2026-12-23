@@ -11,9 +11,9 @@ const variants = {
   danger: 'bg-danger text-white hover:brightness-110',
 } as const;
 const sizes = {
-  sm: 'h-7 px-2.5 text-xs gap-1.5 rounded-md',
-  md: 'h-8 px-3 text-[13px] gap-2 rounded-lg',
-  lg: 'h-10 px-4 text-sm gap-2 rounded-lg',
+  sm: 'h-(--control-sm) px-2.5 text-xs gap-1.5 rounded-md',
+  md: 'h-(--control-md) px-3 text-[13px] gap-2 rounded-lg',
+  lg: 'h-(--control-lg) px-4 text-sm gap-2 rounded-lg',
 } as const;
 
 export interface ButtonProps extends Omit<ComponentProps<typeof BaseButton>, 'render'> {

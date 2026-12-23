@@ -28,8 +28,8 @@ describe('毛玻璃降级样式', () => {
     const hex = (value: string) => (value.slice(1).match(/../g) ?? []).map((h: string) => parseInt(h, 16));
     const bg = hex(v('--bg'));
     const mix = (a: number) => bg.map((b: number) => Math.round(255 * a + b * (1 - a)));
-    const glass = match(/:root\s*{[^}]*--glass:\s*rgba\(255, 255, 255, ([\d.]+)\)/s)[1];
-    const strong = match(/:root\s*{[^}]*--glass-strong:\s*rgba\(255, 255, 255, ([\d.]+)\)/s)[1];
+    const glass = match(/:root\s*{[^}]*--glass:\s*rgb\(255 255 255 \/ calc\(([\d.]+) \*/s)[1];
+    const strong = match(/:root\s*{[^}]*--glass-strong:\s*rgb\(255 255 255 \/ calc\(([\d.]+) \*/s)[1];
     hex(v('--glass-solid')).forEach((c, i) => {
       expect(Math.abs(c - mix(+glass)[i])).toBeLessThanOrEqual(2);
     });

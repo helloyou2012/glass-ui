@@ -166,7 +166,7 @@ export function ColorPicker({ id, ...props }: ColorPickerProps & { id?: string }
     <BasePopover.Root>
       <BasePopover.Trigger
         id={id}
-        className="focus-ring glass inline-flex h-8 items-center gap-2 rounded-lg px-2.5 text-[13px]"
+        className="focus-ring glass inline-flex h-(--control-md) items-center gap-2 rounded-lg px-2.5 text-[13px]"
       >
         <i className="size-4 rounded border border-line" style={{ background: props.value }} />
         <span className="font-mono">{props.value}</span>

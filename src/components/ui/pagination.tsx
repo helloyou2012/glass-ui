@@ -42,7 +42,7 @@ export function Pagination({
   className,
 }: PaginationProps) {
   const btn =
-    'focus-ring flex size-7 items-center justify-center rounded-md text-[13px] tabular-nums transition-[background-color,color] disabled:pointer-events-none disabled:opacity-40';
+    'focus-ring flex size-(--control-sm) items-center justify-center rounded-md text-[13px] tabular-nums transition-[background-color,color] disabled:pointer-events-none disabled:opacity-40';
   const showSize = showSizeChanger && onPageSizeChange !== undefined && pageSize !== undefined;
   const sizes = showSize ? [...new Set([...pageSizeOptions, pageSize])].sort((a, b) => a - b) : [];
 
@@ -70,7 +70,7 @@ export function Pagination({
         </button>
         {range(page, pageCount).map((n, i) =>
           n === '…' ? (
-            <span key={`e${i}`} className="flex size-7 items-center justify-center text-muted">
+            <span key={`e${i}`} className="flex size-(--control-sm) items-center justify-center text-muted">
               …
             </span>
           ) : (

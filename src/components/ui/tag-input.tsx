@@ -38,7 +38,7 @@ export function TagInput({
   return (
     <div
       className={cn(
-        'glass flex min-h-8 w-full flex-wrap items-center gap-1.5 rounded-lg px-2 py-1 focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/40',
+        'glass flex min-h-(--control-md) w-full flex-wrap items-center gap-1.5 rounded-lg px-2 py-1 focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/40',
         invalid && invalidCls,
         className,
       )}

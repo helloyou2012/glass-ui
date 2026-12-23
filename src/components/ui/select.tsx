@@ -37,7 +37,7 @@ export function Select({
         aria-label={ariaLabel}
         aria-invalid={invalid || undefined}
         className={cn(
-          'glass flex h-8 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-[13px] data-[disabled]:opacity-50',
+          'glass flex h-(--control-md) w-full items-center justify-between gap-2 rounded-lg px-2.5 text-[13px] data-[disabled]:opacity-50',
           invalid ? cn(invalidCls, 'focus-ring-danger') : 'focus-ring',
           className,
         )}

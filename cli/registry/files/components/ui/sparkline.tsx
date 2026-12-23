@@ -8,11 +8,13 @@ export interface SparklineProps {
   height?: number;
   /** 折线下方的渐变填充 */
   fill?: boolean;
+  /** 无障碍名称，如“近 7 天营收趋势”。不提供时按装饰图处理（对屏幕阅读器隐藏），请在旁边用文字给出数值 */
+  label?: string;
   className?: string;
 }
 
 /** 无依赖的 SVG 迷你折线图，颜色取自 currentColor（默认主色） */
-export function Sparkline({ data, min, max, height = 48, fill = true, className }: SparklineProps) {
+export function Sparkline({ data, min, max, height = 48, fill = true, label, className }: SparklineProps) {
   const id = useId();
   if (data.length < 2) return null;
   const lo = min ?? Math.min(...data);
@@ -26,9 +28,8 @@ export function Sparkline({ data, min, max, height = 48, fill = true, className 
       preserveAspectRatio="none"
       style={{ height }}
       className={cn('w-full overflow-visible text-primary', className)}
-      role="img"
+      {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
-      <title>迷你折线图</title>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="currentColor" stopOpacity="0.28" />

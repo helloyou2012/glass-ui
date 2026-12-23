@@ -35,7 +35,7 @@ export function DatePicker({
       <BasePopover.Trigger
         id={id}
         className={cn(
-          'glass flex h-8 w-full items-center justify-between gap-2 rounded-lg px-2.5 text-[13px]',
+          'glass flex h-(--control-md) w-full items-center justify-between gap-2 rounded-lg px-2.5 text-[13px]',
           !value && 'text-muted/70',
           invalid ? cn(invalidCls, 'focus-ring-danger') : 'focus-ring',
           className,

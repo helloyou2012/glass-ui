@@ -27,7 +27,7 @@ export function Tabs({ items, defaultValue, className }: TabsProps) {
             ref={ref(it.value)}
             value={it.value}
             className={cn(
-              'focus-ring relative h-7 rounded-md px-3 text-[13px] font-medium transition-colors',
+              'focus-ring relative h-(--control-sm) rounded-md px-3 text-[13px] font-medium transition-colors',
               value === it.value ? 'text-fg' : 'text-muted hover:text-fg',
             )}
           >

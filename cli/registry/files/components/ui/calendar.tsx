@@ -3,22 +3,50 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
 
-export interface CalendarProps {
-  value?: Date | null;
-  onValueChange?: (date: Date) => void;
+export interface DateRange {
+  from: Date | null;
+  to: Date | null;
+}
+
+interface CalendarBaseProps {
   min?: Date;
   max?: Date;
   className?: string;
+}
+
+export interface SingleCalendarProps extends CalendarBaseProps {
+  mode?: 'single';
+  value?: Date | null;
+  onValueChange?: (date: Date) => void;
+}
+
+export interface RangeCalendarProps extends CalendarBaseProps {
+  mode: 'range';
+  range?: DateRange;
+  onRangeChange?: (range: DateRange) => void;
+}
+
+export type CalendarProps = SingleCalendarProps | RangeCalendarProps;
+
+/** 区间点选规则：没有起点或已选满时重新开始；点在起点之前则两端互换 */
+export function selectRange(range: DateRange, date: Date): DateRange {
+  const day = dayjs(date).startOf('day').toDate();
+  if (!range.from || range.to) return { from: day, to: null };
+  return dayjs(day).isBefore(range.from, 'day') ? { from: day, to: range.from } : { from: range.from, to: day };
 }
 
 const toDay = (d?: Date | Dayjs | null) => dayjs(d ?? undefined);
 const startOfDay = (d?: Date | Dayjs | null) => toDay(d).startOf('day');
 const WEEK = ['一', '二', '三', '四', '五', '六', '日'];
 
-/** 月历，周一为每周第一天；方向键逐日移动，PageUp / PageDown 切月（Shift 切年），Home / End 跳到本周首尾 */
-export function Calendar({ value, onValueChange, min, max, className }: CalendarProps) {
+/** 月历，周一为每周第一天；mode="range" 时选区间，悬停或键盘移动会预览终点；方向键逐日移动，PageUp / PageDown 切月（Shift 切年），Home / End 跳到本周首尾 */
+export function Calendar(props: CalendarProps) {
+  const { min, max, className } = props;
+  const range = props.mode === 'range' ? (props.range ?? { from: null, to: null }) : null;
+  const value = props.mode === 'range' ? range?.from : props.value;
   const [view, setView] = useState(() => toDay(value).startOf('month'));
   const [focus, setFocus] = useState(() => startOfDay(value));
+  const [hover, setHover] = useState<Date | null>(null);
   const dayRefs = useRef(new Map<number, HTMLButtonElement>());
   const pendingFocus = useRef<number | null>(null);
 
@@ -37,9 +65,15 @@ export function Calendar({ value, onValueChange, min, max, className }: Calendar
   const today = startOfDay();
   const minDay = min ? startOfDay(min) : null;
   const maxDay = max ? startOfDay(max) : null;
-  const nav = 'focus-ring flex size-7 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-fg';
+  const nav =
+    'focus-ring flex size-(--control-sm) items-center justify-center rounded-md text-muted hover:bg-hover hover:text-fg';
 
   const isDisabled = (d: Dayjs) => (!!minDay && d.isBefore(minDay)) || (!!maxDay && d.isAfter(maxDay));
+
+  // 区间两端（含预览中的终点），按时间先后排好
+  const end = range ? (range.to ?? (range.from ? hover : null)) : null;
+  const ends = range?.from ? [startOfDay(range.from), startOfDay(end ?? range.from)] : [];
+  const [lo, hi] = ends.sort((x, y) => x.valueOf() - y.valueOf());
 
   const shiftView = (n: number) => {
     setView((v) => v.add(n, 'month'));
@@ -51,6 +85,7 @@ export function Calendar({ value, onValueChange, min, max, className }: Calendar
     if (isDisabled(d)) return;
     pendingFocus.current = d.valueOf();
     setFocus(d);
+    setHover(d.toDate());
     if (!d.isSame(view, 'month')) setView(d.startOf('month'));
   };
 
@@ -113,11 +148,12 @@ export function Calendar({ value, onValueChange, min, max, className }: Calendar
           </div>
         ))}
       </div>
-      <div className="grid grid-cols-7 gap-y-0.5">
+      <div className="grid grid-cols-7 gap-y-0.5" onMouseLeave={() => setHover(null)}>
         {days.map((d) => {
           const out = !d.isSame(view, 'month');
           const disabled = isDisabled(d);
-          const sel = !!value && d.isSame(value, 'day');
+          const sel = range ? !!lo && (d.isSame(lo, 'day') || d.isSame(hi, 'day')) : !!value && d.isSame(value, 'day');
+          const inside = !!lo && !!hi && d.isAfter(lo, 'day') && d.isBefore(hi, 'day');
           const tabbable =
             (d.isSame(focus, 'day') && !disabled) || (!focusVisible && !!fallback && d.isSame(fallback, 'day'));
           const key = d.valueOf();
@@ -136,9 +172,12 @@ export function Calendar({ value, onValueChange, min, max, className }: Calendar
               onFocus={() => {
                 if (!d.isSame(focus, 'day')) setFocus(d);
               }}
+              onMouseEnter={() => setHover(d.toDate())}
+              data-in-range={inside || undefined}
               onKeyDown={(e) => onDayKey(e, d)}
               onClick={() => {
-                onValueChange?.(d.toDate());
+                if (props.mode === 'range') props.onRangeChange?.(selectRange(range as DateRange, d.toDate()));
+                else props.onValueChange?.(d.toDate());
                 setFocus(d);
                 if (out) setView(d.startOf('month'));
               }}
@@ -147,6 +186,7 @@ export function Calendar({ value, onValueChange, min, max, className }: Calendar
                 out && 'text-muted/50',
                 !sel && 'hover:bg-hover dark:hover:bg-glass-strong',
                 d.isSame(today, 'day') && !sel && 'border border-primary/60 text-primary',
+                inside && 'bg-active',
                 sel && 'bg-solid font-medium text-primary-fg',
               )}
             >

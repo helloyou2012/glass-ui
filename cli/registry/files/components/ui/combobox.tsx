@@ -26,7 +26,7 @@ export interface MultiComboboxProps extends Common {
 }
 
 const fieldCls =
-  'glass flex min-h-8 w-full items-center gap-1.5 rounded-lg px-2 text-[13px] focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/40';
+  'glass flex min-h-(--control-md) w-full items-center gap-1.5 rounded-lg px-2 text-[13px] focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/40';
 const inputCls = 'h-7 min-w-16 flex-1 bg-transparent px-0.5 text-[13px] outline-none placeholder:text-muted/70';
 
 function Popup({ emptyText }: Pick<Common, 'emptyText'>) {

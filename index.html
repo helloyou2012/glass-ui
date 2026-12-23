@@ -15,6 +15,8 @@
         root.dataset.theme = p === "graphite" ? "graphite" : "blue";
         root.dataset.accent = ["blue", "cyan", "violet", "green"].includes(a) ? a : "default";
         if (localStorage.getItem("glass-transparency") === "off") root.dataset.glass = "off";
+        const vars = JSON.parse(localStorage.getItem("glass-custom-vars") || "null");
+        for (const [k, v] of Object.entries((vars?.[d ? "dark" : "light"]) || {})) root.style.setProperty(k, v);
       } catch {}
     </script>
   </head>

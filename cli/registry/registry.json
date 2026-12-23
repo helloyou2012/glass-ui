@@ -11,6 +11,17 @@
         "lib/cn.ts"
       ]
     },
+    "alert-dialog": {
+      "file": "components/ui/alert-dialog.tsx",
+      "npm": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "components": [
+        "button"
+      ],
+      "lib": []
+    },
     "alert": {
       "file": "components/ui/alert.tsx",
       "npm": [
@@ -29,6 +40,27 @@
       ],
       "components": [
         "badge"
+      ],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "autocomplete": {
+      "file": "components/ui/autocomplete.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "avatar-group": {
+      "file": "components/ui/avatar-group.tsx",
+      "npm": [],
+      "components": [
+        "avatar"
       ],
       "lib": [
         "lib/cn.ts"
@@ -118,7 +150,8 @@
       ],
       "components": [],
       "lib": [
-        "lib/cn.ts"
+        "lib/cn.ts",
+        "lib/ticks.ts"
       ]
     },
     "checkbox": {
@@ -128,6 +161,14 @@
         "lucide-react",
         "motion"
       ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "circular-progress": {
+      "file": "components/ui/circular-progress.tsx",
+      "npm": [],
       "components": [],
       "lib": [
         "lib/cn.ts"
@@ -186,6 +227,16 @@
         "lib/styles.ts"
       ]
     },
+    "copy-button": {
+      "file": "components/ui/copy-button.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
     "date-picker": {
       "file": "components/ui/date-picker.tsx",
       "npm": [
@@ -195,6 +246,22 @@
       ],
       "components": [
         "calendar"
+      ],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "date-range-picker": {
+      "file": "components/ui/date-range-picker.tsx",
+      "npm": [
+        "@base-ui/react",
+        "dayjs",
+        "lucide-react"
+      ],
+      "components": [
+        "calendar",
+        "date-picker"
       ],
       "lib": [
         "lib/cn.ts",
@@ -211,11 +278,29 @@
       "components": [],
       "lib": []
     },
+    "drawer": {
+      "file": "components/ui/drawer.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "components": [],
+      "lib": []
+    },
     "empty-state": {
       "file": "components/ui/empty-state.tsx",
       "npm": [
         "lucide-react"
       ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "fieldset": {
+      "file": "components/ui/fieldset.tsx",
+      "npm": [],
       "components": [],
       "lib": [
         "lib/cn.ts"
@@ -236,6 +321,28 @@
       "npm": [
         "motion",
         "react-hook-form"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "image-preview": {
+      "file": "components/ui/image-preview.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "input-group": {
+      "file": "components/ui/input-group.tsx",
+      "npm": [
+        "@base-ui/react"
       ],
       "components": [],
       "lib": [
@@ -287,6 +394,31 @@
       "file": "components/ui/menu.tsx",
       "npm": [
         "@base-ui/react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "menubar": {
+      "file": "components/ui/menubar.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [
+        "menu"
+      ],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "navigation-menu": {
+      "file": "components/ui/navigation-menu.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react"
       ],
       "components": [],
       "lib": [
@@ -580,6 +712,18 @@
         "lib/use-slider.tsx"
       ]
     },
+    "time-picker": {
+      "file": "components/ui/time-picker.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
     "timeline": {
       "file": "components/ui/timeline.tsx",
       "npm": [],
@@ -596,6 +740,16 @@
       ],
       "components": [],
       "lib": []
+    },
+    "toolbar": {
+      "file": "components/ui/toolbar.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
     },
     "tooltip": {
       "file": "components/ui/tooltip.tsx",
@@ -625,6 +779,10 @@
     }
   },
   "lib": {
+    "lib/accent.ts": {
+      "npm": [],
+      "lib": []
+    },
     "lib/cn.ts": {
       "npm": [
         "clsx",
@@ -636,11 +794,23 @@
       "npm": [],
       "lib": []
     },
+    "lib/customize.ts": {
+      "npm": [],
+      "lib": [
+        "lib/accent.ts"
+      ]
+    },
     "lib/styles.ts": {
       "npm": [],
       "lib": []
     },
     "lib/theme.tsx": {
+      "npm": [],
+      "lib": [
+        "lib/customize.ts"
+      ]
+    },
+    "lib/ticks.ts": {
       "npm": [],
       "lib": []
     },
@@ -649,6 +819,93 @@
         "motion"
       ],
       "lib": []
+    }
+  },
+  "blocks": {
+    "dashboard": {
+      "file": "blocks/dashboard.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [
+        "avatar",
+        "badge",
+        "button",
+        "card",
+        "chart",
+        "sparkline",
+        "stat",
+        "table",
+        "timeline"
+      ],
+      "lib": []
+    },
+    "list-detail": {
+      "file": "blocks/list-detail.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [
+        "avatar",
+        "badge",
+        "breadcrumb",
+        "button",
+        "combobox",
+        "empty-state",
+        "input",
+        "scroll-area",
+        "select",
+        "tabs",
+        "textarea",
+        "timeline"
+      ],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "login": {
+      "file": "blocks/login.tsx",
+      "npm": [
+        "@hookform/resolvers",
+        "lucide-react",
+        "react-hook-form",
+        "zod"
+      ],
+      "components": [
+        "alert",
+        "button",
+        "checkbox",
+        "form",
+        "input",
+        "input-group",
+        "separator",
+        "toast"
+      ],
+      "lib": []
+    },
+    "settings": {
+      "file": "blocks/settings.tsx",
+      "npm": [],
+      "components": [
+        "alert-dialog",
+        "avatar",
+        "button",
+        "fieldset",
+        "input",
+        "segmented",
+        "select",
+        "switch",
+        "tabs",
+        "textarea",
+        "theme-toggle",
+        "toast"
+      ],
+      "lib": [
+        "lib/accent.ts",
+        "lib/cn.ts",
+        "lib/customize.ts",
+        "lib/theme.tsx"
+      ]
     }
   },
   "versions": {
@@ -661,6 +918,8 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "clsx": "^2.1.1",
-    "tailwind-merge": "^3.7.3"
+    "tailwind-merge": "^3.7.3",
+    "@hookform/resolvers": "^7.0.24",
+    "zod": "^4.6.7"
   }
 }

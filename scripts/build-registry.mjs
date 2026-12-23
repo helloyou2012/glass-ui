@@ -34,7 +34,7 @@ const exts = ['.ts', '.tsx'];
 const libFiles = readdirSync(join(src, 'lib')).filter((f) => exts.some((e) => f.endsWith(e)));
 const libPath = (stem) => libFiles.map((f) => `lib/${f}`).find((f) => f.replace(/\.tsx?$/, '') === stem);
 
-const registry = { components: {}, lib: {} };
+const registry = { components: {}, lib: {}, blocks: {} };
 for (const f of libFiles) {
   const rel = `lib/${f}`;
   const a = analyze(rel);
@@ -53,15 +53,30 @@ for (const f of readdirSync(join(src, 'components/ui')).filter((f) => f.endsWith
     lib: [...a.libs].map((l) => libPath(l.replace(/\.tsx?$/, '')) ?? l).sort(),
   };
 }
+for (const f of readdirSync(join(src, 'blocks')).filter((f) => f.endsWith('.tsx'))) {
+  const a = analyze(`blocks/${f}`);
+  registry.blocks[f.replace('.tsx', '')] = {
+    file: `blocks/${f}`,
+    npm: [...a.npm].sort(),
+    components: [...a.components].sort(),
+    lib: [...a.libs].map((l) => libPath(l.replace(/\.tsx?$/, '')) ?? l).sort(),
+  };
+}
 registry.versions = Object.fromEntries(
-  [...new Set([...Object.values(registry.components), ...Object.values(registry.lib)].flatMap((c) => c.npm))].map(
-    (n) => [n, versions[n] ?? 'latest'],
-  ),
+  [
+    ...new Set(
+      [registry.components, registry.lib, registry.blocks].flatMap((g) => Object.values(g)).flatMap((c) => c.npm),
+    ),
+  ].map((n) => [n, versions[n] ?? 'latest']),
 );
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'files'), { recursive: true });
 for (const c of Object.values(registry.components)) {
+  mkdirSync(dirname(join(out, 'files', c.file)), { recursive: true });
+  cpSync(join(src, c.file), join(out, 'files', c.file));
+}
+for (const c of Object.values(registry.blocks)) {
   mkdirSync(dirname(join(out, 'files', c.file)), { recursive: true });
   cpSync(join(src, c.file), join(out, 'files', c.file));
 }

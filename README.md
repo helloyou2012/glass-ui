@@ -44,6 +44,7 @@ pnpm deploy          # 构建并部署
 npx glass-ui init                 # 写入 glass.css 与基础 lib
 npx glass-ui add button dialog    # 添加组件及它依赖的其他组件
 npx glass-ui add --all            # 全部添加
+npx glass-ui add-block dashboard  # 页面模板：login / settings / dashboard / list-detail
 npx glass-ui list                 # 列出所有组件
 ```
 
@@ -53,7 +54,7 @@ CLI 位于 `cli/` 目录，目前从包内文件拷贝。使用前需要先把 `
 
 1. 安装依赖：`@base-ui/react`、`motion`、`lucide-react`、`clsx`、`tailwind-merge`；日期组件再加 `dayjs`，表单相关再加 `react-hook-form`、`zod`、`@hookform/resolvers`。
 2. 拷贝 `src/styles.css` 中的设计令牌与 `@utility` 到全局样式，并保留 `@custom-variant dark`。
-3. 拷贝 `src/lib/cn.ts`，以及组件用到的 `theme.tsx`、`styles.ts`、`use-slider.tsx`。
+3. 拷贝 `src/lib/cn.ts`，以及组件用到的 `theme.tsx`（连同 `customize.ts`、`accent.ts`）、`styles.ts`、`use-slider.tsx`。
 4. 在应用根部包上 Provider：
 
 ```tsx
@@ -80,6 +81,9 @@ CLI 位于 `cli/` 目录，目前从包内文件拷贝。使用前需要先把 `
     root.dataset.theme = p === "graphite" ? "graphite" : "blue";
     root.dataset.accent = ["blue", "cyan", "violet", "green"].includes(a) ? a : "default";
     if (localStorage.getItem("glass-transparency") === "off") root.dataset.glass = "off";
+    var v = JSON.parse(localStorage.getItem("glass-custom-vars") || "null");
+    var vars = (v && v[d ? "dark" : "light"]) || {};
+    for (var k in vars) root.style.setProperty(k, vars[k]);
   } catch (e) {}
 </script>
 ```
@@ -92,6 +96,8 @@ CLI 位于 `cli/` 目录，目前从包内文件拷贝。使用前需要先把 `
 - **配色**：`<html data-theme="blue | graphite">`，保存在 `glass-palette`。`blue` 是默认雾蓝毛玻璃；`graphite` 是石墨中性灰阶（浅色 `#f5f5f5` / 白卡片，深色 `#070707` / 深灰浮层，配低饱和语义色）。
 - **主色**：`<html data-accent="default | blue | cyan | violet | green">`，保存在 `glass-accent`，会覆盖 `--primary` / `--primary-hi` / `--solid`，对两套配色全局生效。
 - `ThemeToggle` 提供「外观」与「配色」切换，跨标签页自动同步。
+
+- **进阶定制**：任意主色（按对比度自动推导浅 / 深两套）、圆角、控件密度、玻璃不透明度与模糊，可在“主题与定制”页调整并导出 CSS；代码里用 `useTheme()` 的 `custom / setCustom / resetCustom`。
 
 改主色只需覆盖变量：
 
@@ -115,12 +121,14 @@ CLI 位于 `cli/` 目录，目前从包内文件拷贝。使用前需要先把 `
 
 | 分类 | 组件 |
 | --- | --- |
-| 基础 | Button、Badge、Card、Separator、Spinner、Accordion、ScrollArea、Kbd、Typography、Layout（Stack / Grid / Container）、Carousel |
-| 导航 | Tabs、Breadcrumb、Pagination、Stepper、AppShell、ResizablePanels、Tree |
-| 表单 | Input、Textarea、Select、Combobox、NumberField、Checkbox、Switch、RadioGroup、Slider、Segmented、Calendar、DatePicker、TagInput、FileUpload、OtpInput、Rating、ColorPicker、Form（react-hook-form + zod） |
-| 数据展示 | Table / DataTable（搜索、表头筛选、排序、选择、分页与每页条数、虚拟滚动）、SortableList、Kanban、Avatar、Skeleton、Stat、Sparkline、BarMeter、Chart、Timeline、EmptyState |
-| 反馈 | Progress、Alert、Toast |
-| 浮层 | Dialog、Sheet、Popover、Tooltip、Menu、ContextMenu、Command、PreviewCard |
+| 基础 | Button、Badge、Card、Separator、Spinner、Accordion、ScrollArea、Kbd、Typography、Layout（Stack / Grid / Container）、Carousel、Toolbar、CopyButton |
+| 导航 | Tabs、Breadcrumb、Pagination、Stepper、AppShell、ResizablePanels、Tree、Menubar、NavigationMenu |
+| 表单 | Input、Textarea、Select、Combobox、NumberField、Checkbox、Switch、RadioGroup、Slider、Segmented、Calendar、DatePicker、TagInput、FileUpload、OtpInput、Rating、ColorPicker、Fieldset、InputGroup、Autocomplete、DateRangePicker、TimePicker、Form（react-hook-form + zod） |
+| 数据展示 | Table / DataTable（搜索、表头筛选、排序、选择、分页与每页条数、虚拟滚动）、SortableList、Kanban、Avatar、Skeleton、Stat、Sparkline、BarMeter、Chart、Timeline、EmptyState、AvatarGroup、ImagePreview |
+| 反馈 | Progress、CircularProgress、Alert、Toast |
+| 浮层 | Dialog、Sheet、Popover、Tooltip、Menu、ContextMenu、Command、PreviewCard、AlertDialog、Drawer |
+
+页面模板在 `src/blocks/`：登录页、设置页、数据仪表盘、列表详情页。
 
 ## 文档站
 

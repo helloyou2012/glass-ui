@@ -12,7 +12,7 @@ export function Input({ icon, invalid, className, ...props }: InputProps) {
   return (
     <div
       className={cn(
-        'glass group flex h-8 items-center gap-2 rounded-lg px-2.5 transition-shadow focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/40',
+        'glass group flex h-(--control-md) items-center gap-2 rounded-lg px-2.5 transition-shadow focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/40',
         invalid && invalidCls,
         className,
       )}

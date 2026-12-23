@@ -17,9 +17,13 @@
   /* Tooltip 无论浅色深色都保持暗色 */
   --tooltip: #27272a;
   --tooltip-fg: #fafafa;
-  --glass: rgba(255, 255, 255, 0.5);
-  --glass-strong: rgba(255, 255, 255, 0.8);
+  --glass: rgb(255 255 255 / calc(0.5 * var(--k-opacity, 1)));
+  --glass-strong: rgb(255 255 255 / calc(0.8 * var(--k-opacity, 1)));
   /* 交互状态 / 浅色底：中性悬停、主色选中、行内代码与轨道等静态浅填充 */
+  /* 控件高度：主题定制的“密度”通过内联样式覆盖 */
+  --control-sm: 28px;
+  --control-md: 32px;
+  --control-lg: 40px;
   --hover: rgba(20, 32, 56, 0.05);
   --active: color-mix(in oklab, var(--primary) 15%, transparent);
   --fill: rgba(20, 32, 56, 0.05);
@@ -28,8 +32,8 @@
   /* 降级用的不透明等价色：把 --glass / --glass-strong 叠在 --bg 上的实际效果压实，保证开关前后观感一致 */
   --glass-solid: #f7f8fb;
   --glass-strong-solid: #fcfcfd;
-  --blur: blur(24px) saturate(160%);
-  --blur-strong: blur(32px) saturate(180%);
+  --blur: blur(calc(24px * var(--k-blur, 1))) saturate(160%);
+  --blur-strong: blur(calc(32px * var(--k-blur, 1))) saturate(180%);
 }
 .dark {
   --bg: #101826;
@@ -44,8 +48,8 @@
   --danger: #ff6369;
   --success: #46c386;
   --warning: #fbbf24;
-  --glass: rgba(255, 255, 255, 0.06);
-  --glass-strong: rgba(120, 150, 205, 0.22);
+  --glass: rgb(255 255 255 / calc(0.06 * var(--k-opacity, 1)));
+  --glass-strong: rgb(120 150 205 / calc(0.22 * var(--k-opacity, 1)));
   --hover: rgba(255, 255, 255, 0.06);
   --fill: rgba(120, 150, 205, 0.22);
   --line: rgba(255, 255, 255, 0.09);
@@ -68,8 +72,8 @@ html[data-theme='graphite'] {
   --danger: #b42318;
   --success: #0f7b5c;
   --warning: #a16207;
-  --glass: rgba(255, 255, 255, 0.72);
-  --glass-strong: rgba(255, 255, 255, 0.92);
+  --glass: rgb(255 255 255 / calc(0.72 * var(--k-opacity, 1)));
+  --glass-strong: rgb(255 255 255 / calc(0.92 * var(--k-opacity, 1)));
   --hover: rgba(0, 0, 0, 0.05);
   --fill: rgba(0, 0, 0, 0.05);
   --line: rgba(0, 0, 0, 0.08);
@@ -90,8 +94,8 @@ html[data-theme='graphite'].dark {
   --danger: #f87171;
   --success: #34d399;
   --warning: #fbbf24;
-  --glass: rgba(255, 255, 255, 0.06);
-  --glass-strong: rgba(255, 255, 255, 0.1);
+  --glass: rgb(255 255 255 / calc(0.06 * var(--k-opacity, 1)));
+  --glass-strong: rgb(255 255 255 / calc(0.1 * var(--k-opacity, 1)));
   --hover: rgba(255, 255, 255, 0.06);
   --fill: rgba(255, 255, 255, 0.1);
   --line: rgba(255, 255, 255, 0.08);

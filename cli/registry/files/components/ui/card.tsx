@@ -16,8 +16,13 @@ export function Card({ interactive, strong, className, ...props }: CardProps) {
     />
   );
 }
-export const CardTitle = ({ className, ...p }: React.HTMLAttributes<HTMLHeadingElement>) => (
-  <h3 className={cn('text-sm font-semibold tracking-tight', className)} {...p} />
+/** as 用来保证页面的标题层级连续，默认 h3 */
+export const CardTitle = ({
+  as: Tag = 'h3',
+  className,
+  ...p
+}: React.HTMLAttributes<HTMLHeadingElement> & { as?: 'h2' | 'h3' | 'h4' | 'p' }) => (
+  <Tag className={cn('text-sm font-semibold tracking-tight', className)} {...p} />
 );
 export const CardDescription = ({ className, ...p }: React.HTMLAttributes<HTMLParagraphElement>) => (
   <p className={cn('mt-1 text-[13px] text-muted', className)} {...p} />

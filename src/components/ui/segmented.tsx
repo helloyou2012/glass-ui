@@ -33,7 +33,7 @@ export function Segmented({ options, value, onValueChange, size = 'md', classNam
           value={o.value}
           className={cn(
             'focus-ring relative rounded-md font-medium transition-colors',
-            size === 'sm' ? 'h-6 px-2.5 text-xs' : 'h-7 px-3 text-[13px]',
+            size === 'sm' ? 'h-[calc(var(--control-sm)-4px)] px-2.5 text-xs' : 'h-(--control-sm) px-3 text-[13px]',
             value === o.value ? 'text-fg' : 'text-muted hover:text-fg',
           )}
         >
