@@ -23,7 +23,7 @@ export function Segmented({ options, value, onValueChange, size = 'md', classNam
     <ToggleGroup
       value={[value]}
       onValueChange={(g) => g[0] && onValueChange(g[0] as string)}
-      className={cn('glass relative inline-flex gap-0.5 rounded-lg p-0.5', className)}
+      className={cn('glass segmented relative inline-flex gap-0.5 rounded-lg p-0.5', className)}
     >
       {indicator}
       {options.map((o) => (

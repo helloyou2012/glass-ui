@@ -130,6 +130,10 @@ html:not(.dark) [role='tablist'] {
   background-color: #e5e7eb;
   border: 0;
 }
+html:not(.dark) .segmented {
+  background-color: #e5e7eb;
+  border: 0;
+}
 
 /* ───────── 其余完整配色方案 ───────── */
 html[data-theme='cyan'] {

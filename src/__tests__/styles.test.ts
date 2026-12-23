@@ -64,6 +64,9 @@ describe('毛玻璃降级样式', () => {
   it('浅色模式 Tabs 标签栏使用浅灰背景且无边框', () => {
     expect(css).toMatch(/html:not\(\.dark\)\s*\[role='tablist'\]\s*{\s*background-color:\s*#e5e7eb;\s*border:\s*0;/);
   });
+  it('浅色模式 Segmented 使用与 Tabs 相同的浅灰背景且无边框', () => {
+    expect(css).toMatch(/html:not\(\.dark\)\s*\.segmented\s*{\s*background-color:\s*#e5e7eb;\s*border:\s*0;/);
+  });
   it('主色覆盖为四种 accent 定义了浅色与深色变量', () => {
     for (const name of ['blue', 'cyan', 'violet', 'green']) {
       expect(css).toMatch(new RegExp(`html\\[data-accent='${name}'\\]\\s*{[^}]*--primary:[^}]*--solid:`, 's'));
