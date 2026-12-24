@@ -137,7 +137,7 @@ html:not(.dark) .segmented {
 
 /* 浅色下工具栏的激活按钮：纯浅灰底，无边框和阴影 */
 html:not(.dark) .toolbar-pressed {
-  background: #f3f4f6;
+  background: #e5e7eb;
   border: 0;
   box-shadow: none;
   backdrop-filter: none;
