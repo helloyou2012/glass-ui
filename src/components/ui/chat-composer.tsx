@@ -292,7 +292,7 @@ export function ChatComposer({
         </ul>
       )}
       <EditorContent editor={editor} className="gl-composer max-h-52 overflow-y-auto px-2 py-1 text-sm" />
-      <Toolbar aria-label="消息工具" className="mt-1 flex w-full flex-wrap border-0 bg-transparent p-0 shadow-none">
+      <Toolbar aria-label="消息工具" plain className="mt-1 flex w-full flex-wrap">
         {attachments && (
           <ToolbarButton aria-label="添加附件" disabled={disabled || sending} onClick={() => input.current?.click()}>
             <Paperclip />

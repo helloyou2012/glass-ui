@@ -3,9 +3,16 @@ import type { ComponentProps } from 'react';
 import { cn } from '../../lib/cn';
 
 /** 工具栏：Tab 只停在一个按钮上，← → 在按钮之间移动（roving focus） */
-export function Toolbar({ className, ...p }: ComponentProps<typeof BaseToolbar.Root>) {
+export interface ToolbarProps extends ComponentProps<typeof BaseToolbar.Root> {
+  /** 嵌在卡片、输入框内部时用：不带玻璃底色、边框和阴影 */
+  plain?: boolean;
+}
+export function Toolbar({ plain, className, ...p }: ToolbarProps) {
   return (
-    <BaseToolbar.Root className={cn('glass inline-flex items-center gap-0.5 rounded-lg p-0.5', className)} {...p} />
+    <BaseToolbar.Root
+      className={cn('inline-flex items-center gap-0.5 rounded-lg', !plain && 'glass p-0.5', className)}
+      {...p}
+    />
   );
 }
 export interface ToolbarButtonProps extends Omit<ComponentProps<typeof BaseToolbar.Button>, 'render'> {

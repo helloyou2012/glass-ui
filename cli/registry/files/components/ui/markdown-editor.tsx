@@ -173,7 +173,7 @@ export function MarkdownEditor({
   return (
     <div className={cn('glass overflow-hidden rounded-xl', className)}>
       <div className="flex flex-wrap items-center gap-2 border-b border-line p-1.5">
-        <Toolbar aria-label="Markdown 格式" className="flex-wrap border-0 bg-transparent p-0 shadow-none">
+        <Toolbar aria-label="Markdown 格式" plain className="flex-wrap">
           {actions.map((a) => (
             <ToolbarButton
               key={a.label}
