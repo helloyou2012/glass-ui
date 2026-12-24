@@ -1,6 +1,7 @@
 import { Toolbar as BaseToolbar } from '@base-ui/react/toolbar';
 import type { ComponentProps } from 'react';
 import { cn } from '../../lib/cn';
+import { isIconOnly } from '../../lib/is-icon-only';
 
 /** 工具栏：Tab 只停在一个按钮上，← → 在按钮之间移动（roving focus） */
 export interface ToolbarProps extends ComponentProps<typeof BaseToolbar.Root> {
@@ -19,15 +20,19 @@ export interface ToolbarButtonProps extends Omit<ComponentProps<typeof BaseToolb
   pressed?: boolean;
   /** 快捷键提示，拼进原生 tooltip */
   shortcut?: string;
+  /** 正方形按钮。默认按子节点自动判断 */
+  iconOnly?: boolean;
 }
-export function ToolbarButton({ pressed, shortcut, title, className, ...p }: ToolbarButtonProps) {
+export function ToolbarButton({ pressed, shortcut, title, iconOnly, className, ...p }: ToolbarButtonProps) {
   const label = title ?? p['aria-label'];
+  const square = iconOnly ?? isIconOnly(p.children);
   return (
     <BaseToolbar.Button
       title={label && shortcut ? `${label}（${shortcut}）` : label}
       aria-pressed={pressed}
       className={cn(
-        'focus-ring flex h-[calc(var(--control-sm)-4px)] min-w-[calc(var(--control-sm)-4px)] items-center justify-center gap-1.5 rounded-md px-2 text-[13px] text-muted transition-colors hover:bg-hover hover:text-fg disabled:opacity-40 [&>svg]:size-4',
+        'focus-ring flex h-[calc(var(--control-sm)-4px)] min-w-[calc(var(--control-sm)-4px)] items-center justify-center gap-1.5 rounded-md text-[13px] text-muted transition-colors hover:bg-hover hover:text-fg disabled:opacity-40 [&>svg]:size-4',
+        square ? 'w-[calc(var(--control-sm)-4px)] shrink-0' : 'px-2',
         pressed && 'glass-strong toolbar-pressed text-fg',
         className,
       )}

@@ -48,7 +48,8 @@ export function CopyButton({ value, children, label = '复制', onCopy, classNam
       aria-label={children ? undefined : label}
       onClick={click}
       className={cn(
-        'focus-ring inline-flex items-center gap-1.5 rounded-md p-1.5 text-[13px] text-muted transition-colors hover:bg-hover hover:text-fg',
+        'focus-ring inline-flex items-center justify-center gap-1.5 rounded-md text-[13px] text-muted transition-colors hover:bg-hover hover:text-fg',
+        children ? 'h-(--control-sm) px-1.5' : 'size-(--control-sm) shrink-0',
         className,
       )}
     >

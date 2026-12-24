@@ -109,7 +109,8 @@
       ],
       "components": [],
       "lib": [
-        "lib/cn.ts"
+        "lib/cn.ts",
+        "lib/is-icon-only.ts"
       ]
     },
     "calendar": {
@@ -799,7 +800,8 @@
       ],
       "components": [],
       "lib": [
-        "lib/cn.ts"
+        "lib/cn.ts",
+        "lib/is-icon-only.ts"
       ]
     },
     "tooltip": {
@@ -850,6 +852,10 @@
       "lib": [
         "lib/accent.ts"
       ]
+    },
+    "lib/is-icon-only.ts": {
+      "npm": [],
+      "lib": []
     },
     "lib/markdown-commands.ts": {
       "npm": [
