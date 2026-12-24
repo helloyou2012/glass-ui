@@ -134,6 +134,14 @@ html:not(.dark) .segmented {
   border: 1px solid #f3f4f6;
 }
 
+/* 浅色下工具栏的激活按钮：纯浅灰底，无边框和阴影 */
+html:not(.dark) .toolbar-pressed {
+  background: #f3f4f6;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
 /* ───────── 其余完整配色方案 ───────── */
 html[data-theme='cyan'] {
   --bg: #edf7f9;

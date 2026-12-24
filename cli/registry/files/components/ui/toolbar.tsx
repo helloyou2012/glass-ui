@@ -21,7 +21,7 @@ export function ToolbarButton({ pressed, shortcut, title, className, ...p }: Too
       aria-pressed={pressed}
       className={cn(
         'focus-ring flex h-[calc(var(--control-sm)-4px)] min-w-[calc(var(--control-sm)-4px)] items-center justify-center gap-1.5 rounded-md px-2 text-[13px] text-muted transition-colors hover:bg-hover hover:text-fg disabled:opacity-40 [&>svg]:size-4',
-        pressed && 'glass-strong text-fg',
+        pressed && 'glass-strong toolbar-pressed text-fg',
         className,
       )}
       {...p}
