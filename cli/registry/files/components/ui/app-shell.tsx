@@ -63,6 +63,8 @@ export interface AppShellProps {
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   sidebarWidth?: number;
+  /** 页面级滚动：内容随窗口滚动而不是在内部滚动，侧栏与顶栏吸附，保留浏览器滚动阻尼 */
+  pageScroll?: boolean;
   className?: string;
   mainClassName?: string;
   /** 这个值变化时，内容区滚动回顶部（如路由 id） */
@@ -89,6 +91,7 @@ export function AppShell({
   open: o,
   onOpenChange,
   sidebarWidth = 208,
+  pageScroll = false,
   className,
   mainClassName,
   scrollResetKey,
@@ -103,24 +106,28 @@ export function AppShell({
   const main = useRef<HTMLElement>(null);
   useEffect(() => {
     if (scrollResetKey === undefined) return;
-    main.current?.scrollTo({ top: 0 });
-  }, [scrollResetKey]);
+    if (pageScroll) window.scrollTo({ top: 0 });
+    else main.current?.scrollTo({ top: 0 });
+  }, [scrollResetKey, pageScroll]);
 
   return (
-    <div className={cn('glass relative flex overflow-hidden rounded-xl', className)}>
+    <div className={cn('relative flex', !pageScroll && 'glass overflow-hidden rounded-xl', className)}>
       {narrow ? (
         <AnimatePresence>
           {open && (
             <>
               <motion.div
-                className="absolute inset-0 z-30 bg-[#0a1424]/35 backdrop-blur-[3px]"
+                className={cn('inset-0 z-30 bg-[#0a1424]/35 backdrop-blur-[3px]', pageScroll ? 'fixed' : 'absolute')}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setOpen(false)}
               />
               <motion.aside
-                className="surface absolute inset-y-0 left-0 z-40 overflow-y-auto rounded-r-2xl"
+                className={cn(
+                  'surface inset-y-0 left-0 z-40 overflow-y-auto rounded-r-2xl',
+                  pageScroll ? 'fixed' : 'absolute',
+                )}
                 style={{ width: Math.min(sidebarWidth + 40, 300) }}
                 initial={{ x: '-100%' }}
                 animate={{ x: 0 }}
@@ -132,6 +139,30 @@ export function AppShell({
             </>
           )}
         </AnimatePresence>
+      ) : pageScroll ? (
+        <>
+          <motion.div
+            aria-hidden
+            animate={{ width: open ? sidebarWidth : 0 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 40 }}
+            className="shrink-0"
+          />
+          <AnimatePresence initial={false}>
+            {open && (
+              <motion.aside
+                initial={{ width: 0, opacity: 0 }}
+                animate={{ width: sidebarWidth, opacity: 1 }}
+                exit={{ width: 0, opacity: 0 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 40 }}
+                className="fixed left-0 top-0 z-30 h-dvh shrink-0 overflow-hidden border-r border-line"
+              >
+                <div className="h-full overflow-y-auto" style={{ width: sidebarWidth }}>
+                  {sidebar}
+                </div>
+              </motion.aside>
+            )}
+          </AnimatePresence>
+        </>
       ) : (
         <AnimatePresence initial={false}>
           {open && (
@@ -150,7 +181,14 @@ export function AppShell({
         </AnimatePresence>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-11 shrink-0 items-center gap-2 border-b border-line px-3">
+        {pageScroll && <div aria-hidden className="h-11 shrink-0" />}
+        <header
+          className={cn(
+            'flex h-11 shrink-0 items-center gap-2 border-b border-line px-3',
+            pageScroll && 'fixed right-0 top-0 z-20 bg-bg/85 backdrop-blur-md',
+          )}
+          style={pageScroll ? { left: !narrow && open ? sidebarWidth : 0 } : undefined}
+        >
           <button
             type="button"
             onClick={() => setOpen(!open)}
@@ -162,7 +200,7 @@ export function AppShell({
           </button>
           {header}
         </header>
-        <main ref={main} className={cn('min-h-0 flex-1 overflow-y-auto p-4', mainClassName)}>
+        <main ref={main} className={cn('min-h-0 flex-1 p-4', !pageScroll && 'overflow-y-auto', mainClassName)}>
           {children}
         </main>
       </div>

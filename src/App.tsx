@@ -77,7 +77,8 @@ export default function App() {
         <Landing onSearch={() => setCmd(true)} />
       ) : (
         <AppShell
-          className="fixed inset-0 rounded-none border-0"
+          className="min-h-dvh rounded-none border-0 bg-transparent"
+          pageScroll
           sidebarWidth={256}
           sidebar={sidebar}
           open={side}

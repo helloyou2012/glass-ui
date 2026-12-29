@@ -59,7 +59,7 @@ export default function AppShellDoc() {
   return (
     <DocPage
       title="AppShell"
-      description="应用外壳：可折叠侧边栏（弹簧动画）+ 顶栏 + 内容区。SidebarNav 提供分组导航。尺寸由外层 className 决定，可嵌入任意容器，也可设为整屏。"
+      description="应用外壳：可折叠侧边栏（弹簧动画）+ 顶栏 + 内容区。SidebarNav 提供分组导航。尺寸由外层 className 决定，可嵌入任意容器，也可设为整屏；`pageScroll` 让内容随整个页面滚动，侧栏与顶栏吸附。"
       demo={<Demo />}
       demoCode={`const groups = [
   {
@@ -124,6 +124,12 @@ function Demo() {
         { name: 'header', type: 'ReactNode', desc: '顶栏内容，折叠按钮已内置' },
         { name: 'defaultCollapsed', type: 'boolean', def: 'false', desc: '初始是否折叠' },
         { name: 'sidebarWidth', type: 'number', def: '208', desc: '侧边栏宽度（px）' },
+        {
+          name: 'pageScroll',
+          type: 'boolean',
+          def: 'false',
+          desc: '页面级滚动：内容区随页面滚动，侧栏与顶栏固定，阻尼时不移动',
+        },
         { name: 'SidebarNav.groups', type: '{ title?; items: { id; label; icon?; badge? }[] }[]', desc: '导航分组' },
       ]}
     />
