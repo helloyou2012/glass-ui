@@ -723,3 +723,26 @@ html[data-theme='slate'][data-glass='off'] {
   color: var(--muted);
   pointer-events: none;
 }
+
+/* 流式输出光标：内容为空时显示 TypingIndicator */
+.gl-prose.gl-streaming > :last-child::after {
+  content: '';
+  display: inline-block;
+  width: 0.45em;
+  height: 1em;
+  margin-left: 0.15em;
+  vertical-align: text-bottom;
+  border-radius: 2px;
+  background: var(--primary);
+  animation: gl-caret 1s steps(2, start) infinite;
+}
+@keyframes gl-caret {
+  to {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gl-prose.gl-streaming > :last-child::after {
+    animation: none;
+  }
+}

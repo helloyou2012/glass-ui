@@ -78,6 +78,7 @@ export default function App() {
       ) : (
         <AppShell
           className="fixed inset-0 rounded-none border-0"
+          sidebarWidth={256}
           sidebar={sidebar}
           open={side}
           onOpenChange={setSide}

@@ -42,7 +42,7 @@ export function SidebarNav({
               )}
             >
               {it.icon}
-              <span className="flex-1 text-left">{it.label}</span>
+              <span className="min-w-0 flex-1 truncate text-left whitespace-nowrap">{it.label}</span>
               {it.badge !== undefined && <Badge className="h-4 px-1.5 text-[10px]">{it.badge}</Badge>}
             </button>
           ))}

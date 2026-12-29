@@ -6,13 +6,16 @@ import { invalidCls } from '../../lib/styles';
 export interface InputProps extends Omit<ComponentProps<typeof BaseInput>, 'render'> {
   icon?: ReactNode;
   invalid?: boolean;
+  /** 去掉玻璃底色与边框，嵌在简约风卡片内部时使用 */
+  plain?: boolean;
 }
 
-export function Input({ icon, invalid, className, ...props }: InputProps) {
+export function Input({ icon, invalid, plain, className, ...props }: InputProps) {
   return (
     <div
       className={cn(
-        'glass group flex h-(--control-md) items-center gap-2 rounded-lg px-2.5 transition-shadow focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/40',
+        'group flex h-(--control-md) items-center gap-2 rounded-lg px-2.5 transition-shadow focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/40',
+        plain ? 'border border-transparent' : 'glass',
         invalid && invalidCls,
         className,
       )}

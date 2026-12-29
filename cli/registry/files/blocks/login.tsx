@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff, LogIn, Mail, Sparkles } from 'lucide-react';
+import { Eye, EyeClosed, LogIn, Mail, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -103,9 +103,9 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                     type="button"
                     aria-label={show ? '隐藏密码' : '显示密码'}
                     onClick={() => setShow((s) => !s)}
-                    className="focus-ring rounded"
+                    className="focus-ring flex items-center justify-center rounded text-muted transition-colors hover:text-fg [&>svg]:size-3.5"
                   >
-                    {show ? <EyeOff /> : <Eye />}
+                    {show ? <EyeClosed strokeWidth={1.75} /> : <Eye strokeWidth={1.75} />}
                   </button>
                 }
                 {...field}
@@ -126,7 +126,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
             登录
           </Button>
           <div className="flex items-center gap-3 text-xs text-muted">
-            <Separator />或<Separator />
+            <Separator className="h-px w-auto flex-1" />或<Separator className="h-px w-auto flex-1" />
           </div>
           <Button type="button" variant="glass" size="lg" icon={<LogIn className="size-4" />}>
             使用 GitHub 继续

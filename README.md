@@ -44,7 +44,7 @@ pnpm deploy          # 构建并部署
 npx glass-ui init                 # 写入 glass.css 与基础 lib
 npx glass-ui add button dialog    # 添加组件及它依赖的其他组件
 npx glass-ui add --all            # 全部添加
-npx glass-ui add-block dashboard  # 页面模板：login / settings / dashboard / list-detail
+npx glass-ui add-block dashboard  # 页面模板：login / settings / dashboard / list-detail / chatbox / users / roles / audit
 npx glass-ui list                 # 列出所有组件
 ```
 
@@ -124,11 +124,12 @@ CLI 位于 `cli/` 目录，目前从包内文件拷贝。使用前需要先把 `
 | 基础 | Button、Badge、Card、Separator、Spinner、Accordion、ScrollArea、Kbd、Typography、Layout（Stack / Grid / Container）、Carousel、Toolbar、CopyButton |
 | 导航 | Tabs、Breadcrumb、Pagination、Stepper、AppShell、ResizablePanels、Tree、Menubar、NavigationMenu |
 | 表单 | Input、Textarea、Select、Combobox、NumberField、Checkbox、Switch、RadioGroup、Slider、Segmented、Calendar、DatePicker、TagInput、FileUpload、OtpInput、Rating、ColorPicker、Fieldset、InputGroup、Autocomplete、DateRangePicker、TimePicker、Form（react-hook-form + zod） |
+| AI | ChatComposer、MessageList、TypingIndicator、ReasoningBlock、ToolCall、ToolCallGroup、TaskPlan、ConfirmPrompt、ClarifyPrompt、Markdown、MarkdownEditor、ModelSelector、ContextMeter、PromptSuggestions、CitationList |
 | 数据展示 | Table / DataTable（搜索、表头筛选、排序、选择、分页与每页条数、虚拟滚动）、SortableList、Kanban、Avatar、Skeleton、Stat、Sparkline、BarMeter、Chart、Timeline、EmptyState、AvatarGroup、ImagePreview |
 | 反馈 | Progress、CircularProgress、Alert、Toast |
 | 浮层 | Dialog、Sheet、Popover、Tooltip、Menu、ContextMenu、Command、PreviewCard、AlertDialog、Drawer |
 
-页面模板在 `src/blocks/`：登录页、设置页、数据仪表盘、列表详情页。
+页面模板在 `src/blocks/`：登录页、设置页、数据仪表盘、列表详情页、AI 对话页（ChatBox），以及管理端模板：用户管理、角色权限、审计日志。
 
 ## 文档站
 

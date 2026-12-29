@@ -192,6 +192,44 @@
         "lib/cn.ts"
       ]
     },
+    "citation-list": {
+      "file": "components/ui/citation-list.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
+    "clarify-prompt": {
+      "file": "components/ui/clarify-prompt.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [
+        "button",
+        "input"
+      ],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "code-block": {
+      "file": "components/ui/code-block.tsx",
+      "npm": [
+        "shiki"
+      ],
+      "components": [
+        "copy-button"
+      ],
+      "lib": [
+        "lib/cn.ts",
+        "lib/highlight.ts"
+      ]
+    },
     "color-picker": {
       "file": "components/ui/color-picker.tsx",
       "npm": [
@@ -232,6 +270,18 @@
         "lib/cn.ts"
       ]
     },
+    "confirm-prompt": {
+      "file": "components/ui/confirm-prompt.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [
+        "button"
+      ],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
     "context-menu": {
       "file": "components/ui/context-menu.tsx",
       "npm": [
@@ -243,6 +293,14 @@
       "lib": [
         "lib/cn.ts",
         "lib/styles.ts"
+      ]
+    },
+    "context-meter": {
+      "file": "components/ui/context-meter.tsx",
+      "npm": [],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
       ]
     },
     "copy-button": {
@@ -464,6 +522,34 @@
         "lib/styles.ts"
       ]
     },
+    "message-list": {
+      "file": "components/ui/message-list.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [
+        "copy-button",
+        "markdown",
+        "typing-indicator"
+      ],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "model-selector": {
+      "file": "components/ui/model-selector.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "components": [
+        "badge"
+      ],
+      "lib": [
+        "lib/cn.ts",
+        "lib/styles.ts"
+      ]
+    },
     "navigation-menu": {
       "file": "components/ui/navigation-menu.tsx",
       "npm": [
@@ -539,6 +625,16 @@
       "components": [],
       "lib": []
     },
+    "prompt-suggestions": {
+      "file": "components/ui/prompt-suggestions.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
     "radio-group": {
       "file": "components/ui/radio-group.tsx",
       "npm": [
@@ -553,6 +649,17 @@
     "rating": {
       "file": "components/ui/rating.tsx",
       "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "reasoning-block": {
+      "file": "components/ui/reasoning-block.tsx",
+      "npm": [
+        "@base-ui/react",
         "lucide-react"
       ],
       "components": [],
@@ -740,6 +847,17 @@
         "lib/styles.ts"
       ]
     },
+    "task-plan": {
+      "file": "components/ui/task-plan.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
     "textarea": {
       "file": "components/ui/textarea.tsx",
       "npm": [],
@@ -793,6 +911,19 @@
       "components": [],
       "lib": []
     },
+    "tool-call": {
+      "file": "components/ui/tool-call.tsx",
+      "npm": [
+        "@base-ui/react",
+        "lucide-react"
+      ],
+      "components": [
+        "code-block"
+      ],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
     "toolbar": {
       "file": "components/ui/toolbar.tsx",
       "npm": [
@@ -817,6 +948,14 @@
       "npm": [
         "lucide-react"
       ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "typing-indicator": {
+      "file": "components/ui/typing-indicator.tsx",
+      "npm": [],
       "components": [],
       "lib": [
         "lib/cn.ts"
@@ -853,6 +992,12 @@
         "lib/accent.ts"
       ]
     },
+    "lib/highlight.ts": {
+      "npm": [
+        "shiki"
+      ],
+      "lib": []
+    },
     "lib/is-icon-only.ts": {
       "npm": [],
       "lib": []
@@ -885,6 +1030,46 @@
     }
   },
   "blocks": {
+    "audit": {
+      "file": "blocks/audit.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [
+        "avatar",
+        "badge",
+        "button",
+        "table",
+        "toast"
+      ],
+      "lib": []
+    },
+    "chatbox": {
+      "file": "blocks/chatbox.tsx",
+      "npm": [
+        "lucide-react",
+        "motion"
+      ],
+      "components": [
+        "button",
+        "chat-composer",
+        "citation-list",
+        "clarify-prompt",
+        "confirm-prompt",
+        "context-meter",
+        "markdown",
+        "markdown-editor",
+        "message-list",
+        "model-selector",
+        "prompt-suggestions",
+        "reasoning-block",
+        "task-plan",
+        "toast",
+        "tool-call",
+        "toolbar"
+      ],
+      "lib": []
+    },
     "dashboard": {
       "file": "blocks/dashboard.tsx",
       "npm": [
@@ -946,6 +1131,20 @@
       ],
       "lib": []
     },
+    "roles": {
+      "file": "blocks/roles.tsx",
+      "npm": [],
+      "components": [
+        "badge",
+        "button",
+        "checkbox",
+        "fieldset",
+        "toast"
+      ],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
     "settings": {
       "file": "blocks/settings.tsx",
       "npm": [],
@@ -969,6 +1168,24 @@
         "lib/customize.ts",
         "lib/theme.tsx"
       ]
+    },
+    "users": {
+      "file": "blocks/users.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [
+        "avatar",
+        "badge",
+        "button",
+        "dialog",
+        "input",
+        "select",
+        "switch",
+        "table",
+        "toast"
+      ],
+      "lib": []
     }
   },
   "versions": {
@@ -981,6 +1198,7 @@
     "@tiptap/markdown": "^3.35.3",
     "@tiptap/react": "^3.35.3",
     "@tiptap/starter-kit": "^3.35.3",
+    "shiki": "^4.6.1",
     "react-hook-form": "^7.94.0",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",

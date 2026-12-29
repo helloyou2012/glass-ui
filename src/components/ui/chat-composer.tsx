@@ -3,7 +3,26 @@ import { Placeholder } from '@tiptap/extensions';
 import { Markdown as TiptapMarkdown } from '@tiptap/markdown';
 import { type Editor, EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { ArrowUp, Bold, Code, Italic, List, ListOrdered, Paperclip, Square, SquareCode, Type, X } from 'lucide-react';
+import {
+  ArrowUp,
+  Bold,
+  Code,
+  FileArchive,
+  FileAudio,
+  FileCode,
+  FileImage,
+  FileSpreadsheet,
+  FileText,
+  FileVideo,
+  Italic,
+  List,
+  ListOrdered,
+  Paperclip,
+  Square,
+  SquareCode,
+  Type,
+  X,
+} from 'lucide-react';
 import { type ReactNode, type Ref, useImperativeHandle, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
 import { Toolbar, ToolbarButton, ToolbarSeparator, ToolbarSpacer } from './toolbar';
@@ -54,6 +73,51 @@ interface Suggest {
   items: MentionItem[];
   index: number;
   pick: (item: MentionItem) => void;
+}
+
+const imageExts = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'heic', 'avif'];
+const sheetExts = ['csv', 'xls', 'xlsx', 'numbers'];
+const codeExts = [
+  'js',
+  'jsx',
+  'ts',
+  'tsx',
+  'json',
+  'html',
+  'css',
+  'scss',
+  'md',
+  'py',
+  'go',
+  'rs',
+  'java',
+  'sh',
+  'yml',
+  'yaml',
+  'xml',
+  'sql',
+];
+const audioExts = ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'aac'];
+const videoExts = ['mp4', 'mov', 'webm', 'mkv', 'avi'];
+const archiveExts = ['zip', 'rar', '7z', 'tar', 'gz'];
+const docExts = ['doc', 'docx', 'txt', 'rtf', 'odt'];
+
+/** 按扩展名 / MIME 类型选择附件图标与配色 */
+function fileIconMeta(name: string, mime = '') {
+  const ext = name.toLowerCase().split('.').pop() ?? '';
+  if (mime.startsWith('image/') || imageExts.includes(ext)) return { Icon: FileImage, cls: 'text-primary' };
+  if (mime === 'application/pdf' || ext === 'pdf') return { Icon: FileText, cls: 'text-danger' };
+  if (sheetExts.includes(ext) || mime.includes('spreadsheet') || mime.includes('excel')) {
+    return { Icon: FileSpreadsheet, cls: 'text-success' };
+  }
+  if (codeExts.includes(ext) || mime.includes('json') || mime.includes('javascript') || mime.includes('xml')) {
+    return { Icon: FileCode, cls: 'text-primary' };
+  }
+  if (mime.startsWith('audio/') || audioExts.includes(ext)) return { Icon: FileAudio, cls: 'text-warning' };
+  if (mime.startsWith('video/') || videoExts.includes(ext)) return { Icon: FileVideo, cls: 'text-warning' };
+  if (archiveExts.includes(ext) || mime.includes('zip')) return { Icon: FileArchive, cls: 'text-warning' };
+  if (mime.startsWith('text/') || docExts.includes(ext)) return { Icon: FileText, cls: 'text-primary' };
+  return { Icon: FileText, cls: 'text-muted' };
 }
 
 /** AI 对话输入框：Tiptap 富文本 + @提及 + 附件。Enter 发送，Shift+Enter 换行 */
@@ -117,7 +181,11 @@ export function ChatComposer({
     } finally {
       lock.current = false;
       setSending(false);
-      if (!ed.isDestroyed) ed.setEditable(!latest.current.disabled, false);
+      if (!ed.isDestroyed) {
+        ed.setEditable(!latest.current.disabled, false);
+        // 发送后保持输入框焦点，方便继续输入
+        if (!latest.current.disabled) ed.commands.focus();
+      }
     }
   };
 
@@ -199,15 +267,21 @@ export function ChatComposer({
 
   const state = useEditorState({
     editor,
-    selector: ({ editor: e }) => ({
-      empty: !e?.getText().trim(),
-      bold: !!e?.isActive('bold'),
-      italic: !!e?.isActive('italic'),
-      code: !!e?.isActive('code'),
-      bullet: !!e?.isActive('bulletList'),
-      ordered: !!e?.isActive('orderedList'),
-      block: !!e?.isActive('codeBlock'),
-    }),
+    // 编辑器尚未创建或已销毁时 state 为空，直接读取会抛错
+    selector: ({ editor: e }) => {
+      if (!e || e.isDestroyed || !e.state) {
+        return { empty: true, bold: false, italic: false, code: false, bullet: false, ordered: false, block: false };
+      }
+      return {
+        empty: !e.getText().trim(),
+        bold: e.isActive('bold'),
+        italic: e.isActive('italic'),
+        code: e.isActive('code'),
+        bullet: e.isActive('bulletList'),
+        ordered: e.isActive('orderedList'),
+        block: e.isActive('codeBlock'),
+      };
+    },
   });
 
   // disabled 在挂载后变化时同步给编辑器
@@ -272,40 +346,62 @@ export function ChatComposer({
       )}
       {files.length > 0 && (
         <ul aria-label="附件" className="flex flex-wrap gap-1.5 px-1 pb-2">
-          {files.map((f, i) => (
-            <li
-              key={`${f.name}-${f.lastModified}-${i}`}
-              className="flex items-center gap-1 rounded-lg bg-fill px-2 py-1 text-xs"
-            >
-              <span className="max-w-40 truncate">{f.name}</span>
-              <button
-                type="button"
-                aria-label={`移除 ${f.name}`}
-                className="focus-ring rounded"
-                disabled={sending}
-                onClick={() => setFiles((all) => all.filter((_, j) => j !== i))}
+          {files.map((f, i) => {
+            const { Icon, cls } = fileIconMeta(f.name, f.type);
+            return (
+              <li
+                key={`${f.name}-${f.lastModified}-${i}`}
+                className="flex h-7 items-center gap-1 rounded-lg bg-fill pl-2 pr-1 text-xs"
               >
-                <X className="size-3.5" />
-              </button>
-            </li>
-          ))}
+                <Icon aria-hidden className={cn('size-4 shrink-0', cls)} />
+                <span className="max-w-40 truncate">{f.name}</span>
+                <button
+                  type="button"
+                  aria-label={`移除 ${f.name}`}
+                  className="focus-ring flex size-5 shrink-0 items-center justify-center rounded hover:bg-hover"
+                  disabled={sending}
+                  onClick={() => setFiles((all) => all.filter((_, j) => j !== i))}
+                >
+                  <X className="size-3.5" />
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
       <EditorContent editor={editor} className="gl-composer max-h-52 overflow-y-auto px-2 py-1 text-sm" />
       <Toolbar aria-label="消息工具" plain className="mt-1 flex w-full flex-wrap">
         {attachments && (
-          <ToolbarButton aria-label="添加附件" disabled={disabled || sending} onClick={() => input.current?.click()}>
+          <ToolbarButton
+            aria-label="添加附件"
+            disabled={disabled || sending}
+            className="h-7 w-7"
+            onClick={() => input.current?.click()}
+          >
             <Paperclip />
           </ToolbarButton>
         )}
-        <ToolbarButton aria-label="格式工具" pressed={format} disabled={disabled} onClick={() => setFormat((v) => !v)}>
+        <ToolbarButton
+          aria-label="格式工具"
+          pressed={format}
+          disabled={disabled}
+          className="h-7 w-7"
+          onClick={() => setFormat((v) => !v)}
+        >
           <Type />
         </ToolbarButton>
         {format && (
           <>
             <ToolbarSeparator />
             {tools.map((t) => (
-              <ToolbarButton key={t.label} aria-label={t.label} pressed={t.on} disabled={disabled} onClick={t.run}>
+              <ToolbarButton
+                key={t.label}
+                aria-label={t.label}
+                pressed={t.on}
+                disabled={disabled}
+                className="h-7 w-7"
+                onClick={t.run}
+              >
                 <t.icon />
               </ToolbarButton>
             ))}
@@ -316,7 +412,7 @@ export function ChatComposer({
         <ToolbarButton
           aria-label={loading ? '停止生成' : '发送'}
           disabled={loading ? !onStop : !canSend}
-          className="bg-solid text-primary-fg hover:bg-solid hover:text-primary-fg"
+          className="h-7 w-7 rounded-full bg-solid text-primary-fg hover:bg-solid hover:text-primary-fg"
           onClick={() => (loading ? onStop?.() : editor && void submit(editor))}
         >
           {loading ? <Square fill="currentColor" /> : <ArrowUp />}
