@@ -128,6 +128,7 @@ export const docs: DocEntry[] = [
   { id: 'tpl-dashboard', title: '数据仪表盘', group: '模板', Page: L(() => import('./tpl-dashboard')) },
   { id: 'tpl-list-detail', title: '列表详情页', group: '模板', Page: L(() => import('./tpl-list-detail')) },
   { id: 'tpl-chatbox', title: 'ChatBox 对话页', group: '模板', Page: L(() => import('./tpl-chatbox')) },
+  { id: 'tpl-messenger', title: '桌面即时通讯', group: '模板', Page: L(() => import('./tpl-messenger')) },
   { id: 'tpl-users', title: '用户管理', group: '模板', Page: L(() => import('./tpl-users')) },
   { id: 'tpl-roles', title: '角色权限', group: '模板', Page: L(() => import('./tpl-roles')) },
   { id: 'tpl-audit', title: '审计日志', group: '模板', Page: L(() => import('./tpl-audit')) },

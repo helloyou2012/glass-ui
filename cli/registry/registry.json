@@ -1131,6 +1131,22 @@
       ],
       "lib": []
     },
+    "messenger": {
+      "file": "blocks/messenger.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [
+        "avatar",
+        "badge",
+        "chat-composer",
+        "empty-state",
+        "input"
+      ],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
     "roles": {
       "file": "blocks/roles.tsx",
       "npm": [],
