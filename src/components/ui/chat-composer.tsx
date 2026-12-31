@@ -44,6 +44,8 @@ export interface ChatComposerHandle {
   focus: () => void;
   clear: () => void;
   setContent: (markdown: string) => void;
+  /** 在光标处插入纯文本，如表情 */
+  insertText: (text: string) => void;
 }
 
 export interface ChatComposerProps {
@@ -296,6 +298,7 @@ export function ChatComposer({
         setFiles([]);
       },
       setContent: (md) => editor?.commands.setContent(md, { contentType: 'markdown', emitUpdate: true }),
+      insertText: (text) => editor?.commands.insertContent({ type: 'text', text }),
     }),
     [editor],
   );

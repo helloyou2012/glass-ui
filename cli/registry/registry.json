@@ -1140,8 +1140,13 @@
         "avatar",
         "badge",
         "chat-composer",
+        "context-menu",
         "empty-state",
-        "input"
+        "image-preview",
+        "input",
+        "menu",
+        "popover",
+        "toolbar"
       ],
       "lib": [
         "lib/cn.ts"
