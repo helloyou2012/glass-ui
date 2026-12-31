@@ -43,4 +43,15 @@ describe('桌面即时通讯模板', () => {
     expect(await screen.findByRole('button', { name: '预览图片：a.png' })).toBeInTheDocument();
     expect(screen.getByText('👍', { selector: 'p' })).toBeInTheDocument();
   });
+
+  it('通讯录显示好友详情，点发消息才进入聊天', async () => {
+    render(<Messenger />);
+    await userEvent.click(screen.getByRole('button', { name: '通讯录' }));
+    expect(screen.queryByRole('textbox', { name: '消息内容' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /陈可/ }));
+    expect(screen.getByText('chenke@example.com')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '发消息' }));
+    expect(screen.getByRole('heading', { name: '陈可' })).toBeInTheDocument();
+    expect(await screen.findByRole('textbox', { name: '消息内容' })).toBeInTheDocument();
+  });
 });

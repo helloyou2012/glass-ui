@@ -16,6 +16,7 @@ import {
 import { useRef, useState } from 'react';
 import { Avatar } from '../components/ui/avatar';
 import { Badge } from '../components/ui/badge';
+import { Button } from '../components/ui/button';
 import { ChatComposer, type ChatComposerHandle } from '../components/ui/chat-composer';
 import { ContextMenu } from '../components/ui/context-menu';
 import { EmptyState } from '../components/ui/empty-state';
@@ -84,6 +85,23 @@ const initial: Chat[] = [
   },
 ];
 
+interface Contact {
+  name: string;
+  title: string;
+  online?: boolean;
+  email?: string;
+  /** 有成员列表即为群组 */
+  members?: Chat['members'];
+}
+
+// 通讯录独立于会话：删除会话不会删掉联系人
+const contacts: Contact[] = [
+  { name: '设计评审群', title: '群聊', members: initial[0].members },
+  { name: '林晓', title: '产品经理', online: true, email: 'linxiao@example.com' },
+  { name: '周远', title: '后端工程师', email: 'zhouyuan@example.com' },
+  { name: '陈可', title: '设计师', online: true, email: 'chenke@example.com' },
+];
+
 const tabs = [
   { id: 'chats', label: '会话', icon: MessagesSquare },
   { id: 'contacts', label: '通讯录', icon: Users },
@@ -106,14 +124,18 @@ export default function Messenger() {
   const [panel, setPanel] = useState(false);
   const composer = useRef<ChatComposerHandle>(null);
 
+  const [viewing, setViewing] = useState<string | null>(null);
+  const inContacts = tab === 'contacts';
+  const contact = contacts.find((c) => c.name === viewing);
   const chat = chats.find((c) => c.id === active);
+  const selected = inContacts ? contact : chat;
+  const keyword = query.trim().toLowerCase();
+  const people = contacts.filter((c) => (c.name + c.title).toLowerCase().includes(keyword));
   const list = chats
     .filter(
       (c) =>
         (tab !== 'starred' || c.starred) &&
-        (c.name + c.messages.map((m) => (m.recalled ? '' : m.text)).join())
-          .toLowerCase()
-          .includes(query.trim().toLowerCase()),
+        (c.name + c.messages.map((m) => (m.recalled ? '' : m.text)).join()).toLowerCase().includes(keyword),
     )
     // sort 是稳定的：置顶在前，组内保持原顺序
     .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
@@ -126,11 +148,11 @@ export default function Messenger() {
     setChats((all) => all.filter((c) => c.id !== id));
     if (id === active) setActive(null);
   };
-  /** 从群成员发起单聊：没有会话就新建 */
-  const talkTo = (name: string, role: string) => {
-    const found = chats.find((c) => !c.members && c.name === name);
+  /** 从通讯录或群成员进入聊天：没有会话就新建 */
+  const talkTo = ({ name, title, members }: Omit<Contact, 'online' | 'email'>) => {
+    const found = chats.find((c) => c.name === name);
     const id = found?.id ?? name;
-    if (!found) setChats((all) => [...all, { id, name, role, unread: 0, messages: [] }]);
+    if (!found) setChats((all) => [...all, { id, name, role: title, members, unread: 0, messages: [] }]);
     setTab('chats');
     setQuery('');
     setPanel(false);
@@ -195,7 +217,7 @@ export default function Messenger() {
         ))}
       </nav>
 
-      <div className={cn('flex w-full min-w-0 flex-col border-line sm:w-64 sm:border-r', chat && 'max-sm:hidden')}>
+      <div className={cn('flex w-full min-w-0 flex-col border-line sm:w-64 sm:border-r', selected && 'max-sm:hidden')}>
         <div className="p-2.5">
           <Input
             icon={<Search />}
@@ -205,172 +227,237 @@ export default function Messenger() {
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        <ul className="min-h-0 flex-1 overflow-y-auto px-1.5">
-          {list.map((c) => {
-            const last = c.messages.at(-1);
-            return (
-              <li key={c.id}>
-                <ContextMenu items={chatMenu(c)}>
-                  <button
-                    type="button"
-                    aria-current={c.id === active || undefined}
-                    onClick={() => open(c.id)}
-                    className={cn(
-                      'focus-ring flex w-full items-center gap-2.5 rounded-lg p-2 text-left',
-                      c.pinned && 'bg-fill',
-                      c.id === active ? 'bg-active' : 'hover:bg-hover',
-                    )}
-                  >
-                    <Avatar name={c.name} />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex justify-between gap-2">
-                        <span className="flex min-w-0 items-center gap-1">
-                          <span className="truncate font-medium">{c.name}</span>
-                          {c.pinned && <Pin role="img" aria-label="已置顶" className="size-3 shrink-0 text-muted" />}
-                        </span>
-                        {tab !== 'contacts' && <span className="text-xs text-muted">{last?.time}</span>}
-                      </span>
-                      <span className="flex justify-between gap-2 text-xs text-muted">
-                        <span className="truncate">{tab === 'contacts' ? c.role : preview(last)}</span>
-                        {c.unread > 0 && <Badge aria-label={`${c.unread} 条未读`}>{c.unread}</Badge>}
-                      </span>
-                    </span>
-                  </button>
-                </ContextMenu>
+        {inContacts ? (
+          <ul aria-label="联系人" className="min-h-0 flex-1 overflow-y-auto px-1.5">
+            {people.map((p) => (
+              <li key={p.name}>
+                <button
+                  type="button"
+                  aria-current={p.name === viewing || undefined}
+                  onClick={() => setViewing(p.name)}
+                  className={cn(
+                    'focus-ring flex w-full items-center gap-2.5 rounded-lg p-2 text-left',
+                    p.name === viewing ? 'bg-active' : 'hover:bg-hover',
+                  )}
+                >
+                  <Avatar name={p.name} />
+                  <span className="truncate font-medium">{p.name}</span>
+                </button>
               </li>
-            );
-          })}
-        </ul>
-        {!list.length && <EmptyState title="没有结果" />}
+            ))}
+          </ul>
+        ) : (
+          <ul className="min-h-0 flex-1 overflow-y-auto px-1.5">
+            {list.map((c) => {
+              const last = c.messages.at(-1);
+              return (
+                <li key={c.id}>
+                  <ContextMenu items={chatMenu(c)}>
+                    <button
+                      type="button"
+                      aria-current={c.id === active || undefined}
+                      onClick={() => open(c.id)}
+                      className={cn(
+                        'focus-ring flex w-full items-center gap-2.5 rounded-lg p-2 text-left',
+                        c.pinned && 'bg-fill',
+                        c.id === active ? 'bg-active' : 'hover:bg-hover',
+                      )}
+                    >
+                      <Avatar name={c.name} />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex justify-between gap-2">
+                          <span className="flex min-w-0 items-center gap-1">
+                            <span className="truncate font-medium">{c.name}</span>
+                            {c.pinned && <Pin role="img" aria-label="已置顶" className="size-3 shrink-0 text-muted" />}
+                          </span>
+                          <span className="text-xs text-muted">{last?.time}</span>
+                        </span>
+                        <span className="flex justify-between gap-2 text-xs text-muted">
+                          <span className="truncate">{preview(last)}</span>
+                          {c.unread > 0 && <Badge aria-label={`${c.unread} 条未读`}>{c.unread}</Badge>}
+                        </span>
+                      </span>
+                    </button>
+                  </ContextMenu>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {!(inContacts ? people : list).length && <EmptyState title="没有结果" />}
       </div>
 
-      <section aria-label="聊天" className={cn('flex min-w-0 flex-1 flex-col', !chat && 'max-sm:hidden')}>
-        {chat ? (
-          <>
-            <header className="flex items-center gap-2 border-b border-line px-4 py-3">
+      {inContacts ? (
+        <section aria-label="联系人详情" className={cn('flex min-w-0 flex-1 flex-col', !contact && 'max-sm:hidden')}>
+          {contact ? (
+            <>
               <button
                 type="button"
                 aria-label="返回列表"
-                className="focus-ring rounded sm:hidden"
-                onClick={() => setActive(null)}
+                className="focus-ring m-3 self-start rounded sm:hidden"
+                onClick={() => setViewing(null)}
               >
                 <ArrowLeft className="size-4" />
               </button>
-              <h2 className="font-semibold">{chat.name}</h2>
-              <span className="text-xs text-muted">{chat.members ? `${chat.members.length} 人` : chat.role}</span>
-              {chat.members && (
+              <div className="mx-auto flex w-full max-w-sm flex-1 flex-col items-center justify-center gap-4 p-6">
+                <Avatar name={contact.name} size="lg" />
+                <div className="text-center">
+                  <h2 className="text-lg font-semibold">{contact.name}</h2>
+                  <p className="text-muted">{contact.title}</p>
+                </div>
+                <dl className="grid w-full grid-cols-[auto_1fr] gap-x-6 gap-y-2 border-y border-line py-4">
+                  {contact.members ? (
+                    <>
+                      <dt className="text-muted">成员</dt>
+                      <dd>{contact.members.map((m) => m.name).join('、')}</dd>
+                    </>
+                  ) : (
+                    <>
+                      <dt className="text-muted">状态</dt>
+                      <dd>{contact.online ? '在线' : '离线'}</dd>
+                      <dt className="text-muted">邮箱</dt>
+                      <dd className="break-all">{contact.email}</dd>
+                    </>
+                  )}
+                </dl>
+                <Button icon={<MessagesSquare className="size-4" />} onClick={() => talkTo(contact)}>
+                  发消息
+                </Button>
+              </div>
+            </>
+          ) : (
+            <EmptyState className="my-auto" title="选择一位联系人" />
+          )}
+        </section>
+      ) : (
+        <section aria-label="聊天" className={cn('flex min-w-0 flex-1 flex-col', !selected && 'max-sm:hidden')}>
+          {chat ? (
+            <>
+              <header className="flex items-center gap-2 border-b border-line px-4 py-3">
                 <button
                   type="button"
-                  aria-label="群成员"
-                  aria-expanded={panel}
-                  className="focus-ring ml-auto rounded-md p-1 text-muted hover:bg-hover hover:text-fg"
-                  onClick={() => setPanel((v) => !v)}
+                  aria-label="返回列表"
+                  className="focus-ring rounded sm:hidden"
+                  onClick={() => setActive(null)}
                 >
-                  <Users className="size-4" />
+                  <ArrowLeft className="size-4" />
                 </button>
-              )}
-            </header>
-            {/* column-reverse 让滚动位置默认贴在最新消息上 */}
-            <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto p-4">
-              <ol aria-live="polite" className="flex flex-col gap-3">
-                {chat.messages.map((m) =>
-                  m.recalled ? (
-                    <li key={m.id} className="text-center text-xs text-muted">
-                      你撤回了一条消息
-                    </li>
-                  ) : (
-                    <li key={m.id} className={cn('flex items-start gap-2', m.mine && 'flex-row-reverse')}>
-                      <Avatar size="sm" name={m.mine ? '我' : (m.from ?? chat.name)} />
-                      <div className={cn('flex min-w-0 max-w-[75%] flex-col gap-1', m.mine && 'items-end')}>
-                        {m.from && <span className="text-xs text-muted">{m.from}</span>}
-                        <ContextMenu items={messageMenu(chat.id, m)}>
-                          <div className={cn('flex flex-col gap-1', m.mine && 'items-end')}>
-                            {m.images?.map((img) => (
-                              <ImagePreview
-                                key={img.url}
-                                src={img.url}
-                                alt={img.name}
-                                className="block max-w-52 overflow-hidden rounded-xl"
-                                imgClassName="h-auto max-h-52"
-                              />
-                            ))}
-                            {m.text && (
-                              <p
-                                className={cn(
-                                  'w-fit whitespace-pre-wrap break-words rounded-2xl px-3 py-2',
-                                  m.mine ? 'bg-solid text-primary-fg' : 'bg-fill',
-                                )}
-                              >
-                                {m.text}
-                              </p>
-                            )}
-                          </div>
-                        </ContextMenu>
-                        <time className="text-[11px] text-muted">{m.time}</time>
-                      </div>
-                    </li>
-                  ),
+                <h2 className="font-semibold">{chat.name}</h2>
+                <span className="text-xs text-muted">{chat.members ? `${chat.members.length} 人` : chat.role}</span>
+                {chat.members && (
+                  <button
+                    type="button"
+                    aria-label="群成员"
+                    aria-expanded={panel}
+                    className="focus-ring ml-auto rounded-md p-1 text-muted hover:bg-hover hover:text-fg"
+                    onClick={() => setPanel((v) => !v)}
+                  >
+                    <Users className="size-4" />
+                  </button>
                 )}
-              </ol>
-            </div>
-            <ChatComposer
-              key={chat.id}
-              ref={composer}
-              className="m-2.5"
-              placeholder={`发给 ${chat.name}`}
-              accept="image/*"
-              mentions={chat.members?.filter((p) => p.name !== '我').map((p) => ({ id: p.name, label: p.name }))}
-              actions={
-                <Popover
-                  className="w-64 p-2"
-                  trigger={
-                    <ToolbarButton aria-label="表情">
-                      <Smile />
-                    </ToolbarButton>
-                  }
-                >
-                  <div className="grid grid-cols-6 gap-1">
-                    {emojis.map((e) => (
-                      <button
-                        key={e}
-                        type="button"
-                        aria-label={`插入表情 ${e}`}
-                        className="focus-ring rounded-md p-1 text-xl hover:bg-hover"
-                        onClick={() => composer.current?.insertText(e)}
-                      >
-                        {e}
-                      </button>
-                    ))}
-                  </div>
-                </Popover>
-              }
-              onSubmit={({ text, files }) => {
-                const images = files
-                  .filter((file) => file.type.startsWith('image/'))
-                  .map((file) => ({ url: URL.createObjectURL(file), name: file.name }));
-                if (!text && !images.length) return;
-                patch(chat.id, (c) => ({
-                  ...c,
-                  messages: [
-                    ...c.messages,
-                    {
-                      id: Date.now(),
-                      mine: true,
-                      text,
-                      images: images.length ? images : undefined,
-                      time: now(),
-                    },
-                  ],
-                }));
-              }}
-            />
-          </>
-        ) : (
-          <EmptyState className="my-auto" title="选择一个会话" />
-        )}
-      </section>
+              </header>
+              {/* column-reverse 让滚动位置默认贴在最新消息上 */}
+              <div className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto p-4">
+                <ol aria-live="polite" className="flex flex-col gap-3">
+                  {chat.messages.map((m) =>
+                    m.recalled ? (
+                      <li key={m.id} className="text-center text-xs text-muted">
+                        你撤回了一条消息
+                      </li>
+                    ) : (
+                      <li key={m.id} className={cn('flex items-start gap-2', m.mine && 'flex-row-reverse')}>
+                        <Avatar size="sm" name={m.mine ? '我' : (m.from ?? chat.name)} />
+                        <div className={cn('flex min-w-0 max-w-[75%] flex-col gap-1', m.mine && 'items-end')}>
+                          {m.from && <span className="text-xs text-muted">{m.from}</span>}
+                          <ContextMenu items={messageMenu(chat.id, m)}>
+                            <div className={cn('flex flex-col gap-1', m.mine && 'items-end')}>
+                              {m.images?.map((img) => (
+                                <ImagePreview
+                                  key={img.url}
+                                  src={img.url}
+                                  alt={img.name}
+                                  className="block max-w-52 overflow-hidden rounded-xl"
+                                  imgClassName="h-auto max-h-52"
+                                />
+                              ))}
+                              {m.text && (
+                                <p
+                                  className={cn(
+                                    'w-fit whitespace-pre-wrap break-words rounded-2xl px-3 py-2',
+                                    m.mine ? 'bg-solid text-primary-fg' : 'bg-fill',
+                                  )}
+                                >
+                                  {m.text}
+                                </p>
+                              )}
+                            </div>
+                          </ContextMenu>
+                          <time className="text-[11px] text-muted">{m.time}</time>
+                        </div>
+                      </li>
+                    ),
+                  )}
+                </ol>
+              </div>
+              <ChatComposer
+                key={chat.id}
+                ref={composer}
+                className="m-2.5"
+                placeholder={`发给 ${chat.name}`}
+                accept="image/*"
+                mentions={chat.members?.filter((p) => p.name !== '我').map((p) => ({ id: p.name, label: p.name }))}
+                actions={
+                  <Popover
+                    className="w-64 p-2"
+                    trigger={
+                      <ToolbarButton aria-label="表情">
+                        <Smile />
+                      </ToolbarButton>
+                    }
+                  >
+                    <div className="grid grid-cols-6 gap-1">
+                      {emojis.map((e) => (
+                        <button
+                          key={e}
+                          type="button"
+                          aria-label={`插入表情 ${e}`}
+                          className="focus-ring rounded-md p-1 text-xl hover:bg-hover"
+                          onClick={() => composer.current?.insertText(e)}
+                        >
+                          {e}
+                        </button>
+                      ))}
+                    </div>
+                  </Popover>
+                }
+                onSubmit={({ text, files }) => {
+                  const images = files
+                    .filter((file) => file.type.startsWith('image/'))
+                    .map((file) => ({ url: URL.createObjectURL(file), name: file.name }));
+                  if (!text && !images.length) return;
+                  patch(chat.id, (c) => ({
+                    ...c,
+                    messages: [
+                      ...c.messages,
+                      {
+                        id: Date.now(),
+                        mine: true,
+                        text,
+                        images: images.length ? images : undefined,
+                        time: now(),
+                      },
+                    ],
+                  }));
+                }}
+              />
+            </>
+          ) : (
+            <EmptyState className="my-auto" title="选择一个会话" />
+          )}
+        </section>
+      )}
 
-      {panel && chat?.members && (
+      {!inContacts && panel && chat?.members && (
         <aside
           aria-label="群成员列表"
           className="surface flex w-52 shrink-0 flex-col border-l border-line max-lg:absolute max-lg:inset-y-0 max-lg:right-0 max-lg:z-10"
@@ -392,7 +479,7 @@ export default function Messenger() {
                 <button
                   type="button"
                   disabled={p.name === '我'}
-                  onClick={() => talkTo(p.name, p.title)}
+                  onClick={() => talkTo(p)}
                   className="focus-ring flex w-full items-center gap-2 rounded-lg p-2 text-left enabled:hover:bg-hover"
                 >
                   <Avatar size="sm" name={p.name} />
