@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import Messenger from '../blocks/messenger';
 
 describe('桌面即时通讯模板', () => {
@@ -63,5 +63,33 @@ describe('桌面即时通讯模板', () => {
     await userEvent.click(screen.getByRole('button', { name: '会话信息' }));
     await userEvent.type(screen.getByRole('textbox', { name: '查找聊天记录' }), '两点');
     expect(screen.getByRole('list', { name: '查找结果' })).toHaveTextContent('下午两点过一遍');
+  });
+
+  it('建群并保留草稿', async () => {
+    render(<Messenger />);
+    await userEvent.click(screen.getByRole('button', { name: '发起群聊' }));
+    await userEvent.click(await screen.findByRole('checkbox', { name: '林晓' }));
+    await userEvent.click(screen.getByRole('checkbox', { name: '周远' }));
+    await userEvent.type(screen.getByRole('textbox', { name: '群名称' }), '发布小组');
+    await userEvent.click(screen.getByRole('button', { name: '创建（2）' }));
+    expect(await screen.findByRole('heading', { name: '发布小组' })).toBeInTheDocument();
+  });
+
+  it('离线发送失败可重发，并能转发', async () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    render(<Messenger />);
+    await userEvent.click(screen.getByRole('button', { name: '表情' }));
+    await userEvent.click(await screen.findByRole('button', { name: '插入表情 👍' }));
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(screen.getByRole('button', { name: '发送' }));
+    const retry = await screen.findByRole('button', { name: '发送失败，点击重发' }, { timeout: 2000 });
+    online.mockReturnValue(true);
+    await userEvent.click(retry);
+    expect(screen.getByText(/发送中/)).toBeInTheDocument();
+    fireEvent.contextMenu(screen.getByText('收到，下午两点过一遍', { selector: 'p' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: '转发' }));
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: /林晓/ }));
+    expect(screen.getByRole('heading', { name: '林晓' })).toBeInTheDocument();
+    online.mockRestore();
   });
 });

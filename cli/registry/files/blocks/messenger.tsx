@@ -3,11 +3,13 @@ import {
   BellOff,
   Copy,
   FileText,
+  Forward,
   MailOpen,
   MessagesSquare,
   PanelRight,
   Pin,
   PinOff,
+  Plus,
   Reply,
   Search,
   Smile,
@@ -22,7 +24,9 @@ import { Avatar } from '../components/ui/avatar';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { ChatComposer, type ChatComposerHandle } from '../components/ui/chat-composer';
+import { Checkbox } from '../components/ui/checkbox';
 import { ContextMenu } from '../components/ui/context-menu';
+import { Dialog } from '../components/ui/dialog';
 import { EmptyState } from '../components/ui/empty-state';
 import { ImagePreview } from '../components/ui/image-preview';
 import { Input } from '../components/ui/input';
@@ -41,6 +45,8 @@ interface Msg {
   images?: { url: string; name: string }[];
   recalled?: boolean;
   day?: string;
+  status?: 'sending' | 'failed';
+  forwarded?: boolean;
   file?: { name: string; size: string; url?: string };
   quote?: { name: string; text: string };
   reactions?: string[];
@@ -179,6 +185,11 @@ export default function Messenger() {
   const [panel, setPanel] = useState(false);
   const [reply, setReply] = useState<Msg['quote']>();
   const [find, setFind] = useState('');
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [forward, setForward] = useState<Msg | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [groupName, setGroupName] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const composer = useRef<ChatComposerHandle>(null);
 
@@ -244,7 +255,46 @@ export default function Messenger() {
         ? c.messages.map((m) => (m.id === mid ? { ...m, ...change } : m))
         : c.messages.filter((m) => m.id !== mid),
     }));
+  /** 模拟发送：离线时失败，可点击重发。接入后端时换成真实请求 */
+  const deliver = (cid: string, ids: number[]) => {
+    const set = (status: Msg['status']) =>
+      setChats((all) =>
+        all.map((c) =>
+          c.id === cid ? { ...c, messages: c.messages.map((m) => (ids.includes(m.id) ? { ...m, status } : m)) } : c,
+        ),
+      );
+    set('sending');
+    setTimeout(() => set(navigator.onLine ? undefined : 'failed'), 600);
+  };
+  const forwardTo = (target: Chat) => {
+    if (!forward) return;
+    const id = Date.now();
+    const { text, images, file } = forward;
+    patch(target.id, (c) => ({
+      ...c,
+      messages: [...c.messages, { id, mine: true, forwarded: true, text, images, file, time: now() }],
+    }));
+    deliver(target.id, [id]);
+    setForward(null);
+    open(target.id);
+  };
+  const createGroup = () => {
+    const name = groupName.trim() || ['我', ...picked].join('、');
+    const id = `group-${Date.now()}`;
+    const members = [
+      { name: '我', title: '前端工程师', online: true },
+      ...contacts.filter((c) => picked.includes(c.name)).map(({ name, title, online }) => ({ name, title, online })),
+    ];
+    setChats((all) => [{ id, name, role: '群聊', members, unread: 0, messages: [] }, ...all]);
+    setCreating(false);
+    setGroupName('');
+    setPicked([]);
+    setTab('chats');
+    setQuery('');
+    open(id);
+  };
   const messageMenu = (cid: string, m: Msg): MenuEntry[] => [
+    { label: '转发', icon: <Forward />, onSelect: () => setForward(m) },
     {
       label: '回复',
       icon: <Reply />,
@@ -295,13 +345,22 @@ export default function Messenger() {
 
       <div className={cn('flex w-full min-w-0 flex-col border-line sm:w-64 sm:border-r', selected && 'max-sm:hidden')}>
         <div className="p-2.5">
-          <Input
-            icon={<Search />}
-            aria-label="搜索"
-            placeholder="搜索"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+          <div className="flex gap-2">
+            <Input
+              icon={<Search />}
+              aria-label="搜索"
+              placeholder="搜索"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <Button
+              variant="glass"
+              aria-label="发起群聊"
+              title="发起群聊"
+              icon={<Plus className="size-4" />}
+              onClick={() => setCreating(true)}
+            />
+          </div>
         </div>
         {inContacts ? (
           <ul aria-label="联系人" className="min-h-0 flex-1 overflow-y-auto px-1.5">
@@ -352,7 +411,15 @@ export default function Messenger() {
                           <span className="text-xs text-muted">{last?.time}</span>
                         </span>
                         <span className="flex justify-between gap-2 text-xs text-muted">
-                          <span className="truncate">{preview(last)}</span>
+                          <span className="truncate">
+                            {drafts[c.id] && c.id !== active ? (
+                              <>
+                                <span className="text-danger">[草稿]</span> {drafts[c.id]}
+                              </>
+                            ) : (
+                              preview(last)
+                            )}
+                          </span>
                           {c.unread > 0 && <Badge aria-label={`${c.unread} 条未读`}>{c.unread}</Badge>}
                         </span>
                       </span>
@@ -551,7 +618,19 @@ export default function Messenger() {
                           )}
                           <span className="text-[11px] text-muted">
                             <time>{m.time}</time>
+                            {m.forwarded && ' · 转发'}
+                            {m.mine && m.status === 'sending' && ' · 发送中…'}
+                            {m.mine && m.status === 'failed' && (
+                              <button
+                                type="button"
+                                className="focus-ring ml-1 rounded text-danger"
+                                onClick={() => deliver(chat.id, [m.id])}
+                              >
+                                发送失败，点击重发
+                              </button>
+                            )}
                             {m.mine &&
+                              !m.status &&
                               (chat.members ? ' · 已发送' : i < chat.messages.length - 1 ? ' · 已读' : ' · 已送达')}
                           </span>
                         </div>
@@ -585,6 +664,8 @@ export default function Messenger() {
               <ChatComposer
                 key={chat.id}
                 ref={composer}
+                defaultValue={drafts[chat.id]}
+                onChange={(value) => setDrafts((d) => ({ ...d, [chat.id]: value }))}
                 className="m-2.5"
                 placeholder={`发给 ${chat.name}`}
                 mentions={chat.members?.filter((p) => p.name !== '我').map((p) => ({ id: p.name, label: p.name }))}
@@ -620,21 +701,23 @@ export default function Messenger() {
                   if (!text && !files.length) return;
                   setReply(undefined);
                   const base = { mine: true, time: now() };
+                  const id = Date.now();
                   patch(chat.id, (c) => ({
                     ...c,
                     messages: [
                       ...c.messages,
                       ...(text || images.length
-                        ? [{ ...base, id: Date.now(), text, quote: reply, images: images.length ? images : undefined }]
+                        ? [{ ...base, id, text, quote: reply, images: images.length ? images : undefined }]
                         : []),
                       ...docs.map((d, i) => ({
                         ...base,
-                        id: Date.now() + i + 1,
+                        id: id + i + 1,
                         text: '',
                         file: { name: d.name, size: `${Math.ceil(d.size / 1024)} KB`, url: URL.createObjectURL(d) },
                       })),
                     ],
                   }));
+                  deliver(chat.id, [...(text || images.length ? [id] : []), ...docs.map((_, i) => id + i + 1)]);
                 }}
               />
             </>
@@ -758,6 +841,60 @@ export default function Messenger() {
           </div>
         </aside>
       )}
+
+      <Dialog
+        trigger={<button type="button" hidden />}
+        title="转发给"
+        open={!!forward}
+        onOpenChange={(v) => !v && setForward(null)}
+      >
+        <ul className="max-h-64 overflow-y-auto">
+          {chats.map((c) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                onClick={() => forwardTo(c)}
+                className="focus-ring flex w-full items-center gap-2 rounded-lg p-2 text-left hover:bg-hover"
+              >
+                <Avatar name={c.name} />
+                {c.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Dialog>
+      <Dialog
+        trigger={<button type="button" hidden />}
+        title="发起群聊"
+        open={creating}
+        onOpenChange={setCreating}
+        footer={
+          <Button disabled={picked.length < 2} onClick={createGroup}>
+            创建（{picked.length}）
+          </Button>
+        }
+      >
+        <div className="space-y-3">
+          <Input
+            aria-label="群名称"
+            placeholder="群名称（选填）"
+            value={groupName}
+            onChange={(e) => setGroupName(e.target.value)}
+          />
+          <p className="text-xs text-muted">至少选择 2 位联系人</p>
+          {contacts
+            .filter((c) => !c.members)
+            .map((c) => (
+              <div key={c.name}>
+                <Checkbox
+                  label={c.name}
+                  checked={picked.includes(c.name)}
+                  onCheckedChange={(v) => setPicked((p) => (v ? [...p, c.name] : p.filter((n) => n !== c.name)))}
+                />
+              </div>
+            ))}
+        </div>
+      </Dialog>
     </div>
   );
 }
