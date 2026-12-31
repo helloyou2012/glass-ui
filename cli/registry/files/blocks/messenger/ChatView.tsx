@@ -7,6 +7,7 @@ import { Popover } from '../../components/ui/popover';
 import { ToolbarButton } from '../../components/ui/toolbar';
 import { cn } from '../../lib/cn';
 import type { Chat, Msg } from './data';
+import { dayLabel } from './data';
 import { MessageItem } from './MessageItem';
 
 const emojis = '😀 😄 😂 🙂 😉 😍 😎 🤔 😅 😭 😡 😴 👍 👎 👌 🙏 👏 💪 🎉 ❤️ 🔥 ✅ ❓ ☕'.split(' ');
@@ -14,6 +15,7 @@ const emojis = '😀 😄 😂 🙂 😉 😍 😎 🤔 😅 😭 😡 😴 👍
 interface Props {
   chat?: Chat;
   limit: number;
+  loading: boolean;
   panel: boolean;
   draft?: string;
   reply?: Msg['quote'];
@@ -29,7 +31,7 @@ interface Props {
 }
 
 export function ChatView(props: Props) {
-  const { chat, limit, panel, draft, reply, composer, menuFor } = props;
+  const { chat, limit, loading, panel, draft, reply, composer, menuFor } = props;
   const { onBack, onTogglePanel, onMore, onRetry, onReply, onDraft, onSend } = props;
   return (
     <section aria-label="聊天" className={cn('flex min-w-0 flex-1 flex-col', !chat && 'max-sm:hidden')}>
@@ -61,19 +63,24 @@ export function ChatView(props: Props) {
             <ol aria-live="polite" className="flex flex-col gap-3">
               {chat.messages.length > limit && (
                 <li className="text-center">
-                  <button type="button" className="focus-ring rounded text-xs text-primary" onClick={onMore}>
-                    加载更早消息
+                  <button
+                    type="button"
+                    className="focus-ring rounded text-xs text-primary"
+                    disabled={loading}
+                    onClick={onMore}
+                  >
+                    {loading ? '加载中…' : '加载更早消息'}
                   </button>
                 </li>
               )}
               {chat.messages.slice(-limit).map((m, i, shown) => {
                 const prev = shown[i - 1];
-                const newDay = !prev || prev.day !== m.day;
+                const newDay = !prev || dayLabel(prev.at) !== dayLabel(m.at);
                 // 同一人的连续消息合并头像和名字
                 const grouped = !newDay && !prev.recalled && prev.mine === m.mine && prev.from === m.from;
                 return (
                   <Fragment key={m.id}>
-                    {newDay && <li className="text-center text-xs text-muted">{m.day ?? '今天'}</li>}
+                    {newDay && <li className="text-center text-xs text-muted">{dayLabel(m.at)}</li>}
                     <MessageItem
                       chat={chat}
                       m={m}

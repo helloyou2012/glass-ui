@@ -1,3 +1,11 @@
+import dayjs from 'dayjs';
+
+/** 相对今天的示例时间 */
+const at = (daysAgo: number, time: string) => {
+  const [h, m] = time.split(':').map(Number);
+  return dayjs().subtract(daysAgo, 'day').hour(h).minute(m).second(0).valueOf();
+};
+
 export interface Msg {
   id: number;
   mine?: boolean;
@@ -6,13 +14,13 @@ export interface Msg {
   text: string;
   images?: { url: string; name: string }[];
   recalled?: boolean;
-  day?: string;
   status?: 'sending' | 'failed';
   forwarded?: boolean;
   file?: { name: string; size: string; url?: string };
   quote?: { name: string; text: string };
   reactions?: string[];
-  time: string;
+  /** 发送时间戳（毫秒） */
+  at: number;
 }
 export interface Chat {
   id: string;
@@ -54,22 +62,20 @@ export const initial: Chat[] = [
       ...Array.from({ length: 300 }, (_, i) => ({
         id: 1000 + i,
         from: ['陈可', '周远'][i % 2],
-        day: '上周',
+        at: at(40 - Math.floor(i / 10), '09:00') + i * 1000,
         text: `迭代记录 #${i + 1}：组件验收与问题跟进`,
-        time: '09:00',
       })),
       ...['迭代排期.xlsx', '周报.docx', '交互录屏.mp4', '图标资源.zip'].map((name, i) => ({
         id: 2000 + i,
         from: '周远',
-        day: '上周',
+        at: at(7, '17:30') + i * 1000,
         text: '',
         file: { name, size: `${i + 2} MB` },
-        time: '17:30',
       })),
-      { id: 1, from: '陈可', day: '昨天', text: '新版工具栏的间距已经调好了', time: '18:02' },
-      { id: 4, from: '陈可', day: '昨天', text: '', file: { name: '工具栏规范.pdf', size: '1.2 MB' }, time: '18:03' },
-      { id: 2, mine: true, text: '收到，下午两点过一遍', reactions: ['👍'], time: '10:05' },
-      { id: 3, from: '林晓', text: '好的，我把深色模式的稿子也带上', time: '10:06' },
+      { id: 1, from: '陈可', text: '新版工具栏的间距已经调好了', at: at(1, '18:02') },
+      { id: 4, from: '陈可', text: '', file: { name: '工具栏规范.pdf', size: '1.2 MB' }, at: at(1, '18:03') },
+      { id: 2, mine: true, text: '收到，下午两点过一遍', reactions: ['👍'], at: at(0, '10:05') },
+      { id: 3, from: '林晓', text: '好的，我把深色模式的稿子也带上', at: at(0, '10:06') },
     ],
   },
   {
@@ -77,14 +83,14 @@ export const initial: Chat[] = [
     name: '林晓',
     role: '产品经理',
     unread: 0,
-    messages: [{ id: 1, text: '需求文档发你邮箱了', time: '昨天' }],
+    messages: [{ id: 1, text: '需求文档发你邮箱了', at: at(1, '16:20') }],
   },
   {
     id: 'zhou',
     name: '周远',
     role: '后端工程师',
     unread: 1,
-    messages: [{ id: 1, text: '接口联调环境好了', time: '周一' }],
+    messages: [{ id: 1, text: '接口联调环境好了', at: at(3, '11:00') }],
   },
 ];
 
@@ -138,6 +144,13 @@ export const preview = (m?: Msg) =>
       ? '消息已撤回'
       : `${m.from ? `${m.from}：` : ''}${m.images ? '[图片] ' : ''}${m.file ? `[文件] ${m.file.name} ` : ''}${m.text}`;
 
-export const now = () => new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+/** 消息分隔条：今天 / 昨天 / 具体日期 */
+export const dayLabel = (t: number) => {
+  const diff = dayjs().startOf('day').diff(dayjs(t).startOf('day'), 'day');
+  return diff === 0 ? '今天' : diff === 1 ? '昨天' : dayjs(t).format('M月D日');
+};
+export const timeLabel = (t: number) => dayjs(t).format('HH:mm');
+/** 会话列表：当天显示时间，否则显示日期 */
+export const listTime = (t: number) => (dayjs(t).isSame(dayjs(), 'day') ? timeLabel(t) : dayLabel(t));
 
 export const senderOf = (chat: Chat, m: Msg) => (m.mine ? '我' : (m.from ?? chat.name));

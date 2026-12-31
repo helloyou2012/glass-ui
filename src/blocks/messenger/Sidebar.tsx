@@ -7,7 +7,7 @@ import { EmptyState } from '../../components/ui/empty-state';
 import { Input } from '../../components/ui/input';
 import type { MenuEntry } from '../../components/ui/menu';
 import { cn } from '../../lib/cn';
-import { type Chat, type Contact, preview } from './data';
+import { type Chat, type Contact, listTime, preview } from './data';
 
 const tabs = [
   { id: 'chats', label: '会话', icon: MessagesSquare },
@@ -125,7 +125,7 @@ export function Sidebar(props: Props) {
                             )}
                             {c.pinned && <Pin role="img" aria-label="已置顶" className="size-3 shrink-0 text-muted" />}
                           </span>
-                          <span className="text-xs text-muted">{last?.time}</span>
+                          <span className="text-xs text-muted">{last && listTime(last.at)}</span>
                         </span>
                         <span className="flex justify-between gap-2 text-xs text-muted">
                           <span className="truncate">

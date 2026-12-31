@@ -4,7 +4,7 @@ import type { ChatComposerHandle } from '../../components/ui/chat-composer';
 import type { MenuEntry } from '../../components/ui/menu';
 import { ChatView } from './ChatView';
 import { ContactDetail } from './ContactDetail';
-import { type Chat, type Contact, contacts, initial, type Msg, now, preview } from './data';
+import { type Chat, type Contact, contacts, initial, type Msg, preview } from './data';
 import { ForwardDialog } from './ForwardDialog';
 import { GroupDialog } from './GroupDialog';
 import { InfoPanel } from './InfoPanel';
@@ -19,6 +19,7 @@ export default function Messenger() {
   const [panel, setPanel] = useState(false);
   const [reply, setReply] = useState<Msg['quote']>();
   const [limit, setLimit] = useState(50);
+  const [loading, setLoading] = useState(false);
   const [records, setRecords] = useState<'history' | 'files' | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [forward, setForward] = useState<Msg | null>(null);
@@ -106,7 +107,7 @@ export default function Messenger() {
     const { text, images, file } = forward;
     patch(target.id, (c) => ({
       ...c,
-      messages: [...c.messages, { id, mine: true, forwarded: true, text, images, file, time: now() }],
+      messages: [...c.messages, { id, mine: true, forwarded: true, text, images, file, at: Date.now() }],
     }));
     deliver(target.id, [id]);
     setForward(null);
@@ -169,7 +170,7 @@ export default function Messenger() {
     const docs = files.filter((file) => !file.type.startsWith('image/'));
     if (!text && !files.length) return;
     setReply(undefined);
-    const base = { mine: true, time: now() };
+    const base = { mine: true, at: Date.now() };
     const id = Date.now();
     patch(cid, (c) => ({
       ...c,
@@ -226,7 +227,15 @@ export default function Messenger() {
           menuFor={(m) => (chat ? messageMenu(chat.id, m) : [])}
           onBack={() => setActive(null)}
           onTogglePanel={() => setPanel((v) => !v)}
-          onMore={() => setLimit((n) => n + 50)}
+          loading={loading}
+          onMore={() => {
+            setLoading(true);
+            // 模拟拉取上一页
+            setTimeout(() => {
+              setLimit((n) => n + 50);
+              setLoading(false);
+            }, 300);
+          }}
           onRetry={(id) => chat && deliver(chat.id, [id])}
           onReply={setReply}
           onDraft={(value) => chat && setDrafts((d) => ({ ...d, [chat.id]: value }))}

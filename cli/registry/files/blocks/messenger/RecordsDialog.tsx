@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import type { DateRange } from '../../components/ui/calendar';
+import { DateRangePicker } from '../../components/ui/date-range-picker';
 import { Dialog } from '../../components/ui/dialog';
-import { FileCard, fileKind } from '../../components/ui/file-card';
+import { FileCard } from '../../components/ui/file-card';
 import { ImagePreview } from '../../components/ui/image-preview';
 import { SearchList } from '../../components/ui/search-list';
 import { Segmented } from '../../components/ui/segmented';
-import { type Chat, preview, senderOf } from './data';
+import { searchMessages } from './api';
+import { type Chat, dayLabel, preview, senderOf, timeLabel } from './data';
 
 const kinds = [
   { value: 'image', label: '图片' },
@@ -25,10 +28,10 @@ interface Props {
 export function RecordsDialog({ chat, view, onClose, onJump }: Props) {
   const [sender, setSender] = useState('');
   const [kind, setKind] = useState('doc');
+  const [range, setRange] = useState<DateRange>({ from: null, to: null });
   const messages = chat ? chat.messages.filter((m) => !m.recalled).reverse() : [];
   const senders = chat ? [...new Set(messages.map((m) => senderOf(chat, m)))] : [];
   const images = messages.flatMap((m) => m.images ?? []);
-  const files = messages.filter((m) => m.file && fileKind(m.file.name) === kind);
   return (
     <Dialog
       trigger={<button type="button" hidden />}
@@ -49,12 +52,24 @@ export function RecordsDialog({ chat, view, onClose, onJump }: Props) {
               <option key={n}>{n}</option>
             ))}
           </select>
+          <DateRangePicker value={range} onValueChange={setRange} placeholder="全部日期" />
+          {(range.from || sender) && (
+            <button
+              type="button"
+              className="focus-ring rounded text-xs text-primary"
+              onClick={() => {
+                setSender('');
+                setRange({ from: null, to: null });
+              }}
+            >
+              清除筛选
+            </button>
+          )}
           <SearchList
-            key={sender}
+            key={`${sender}-${range.from?.getTime()}-${range.to?.getTime()}`}
             label="聊天记录"
-            items={messages.filter((m) => !sender || senderOf(chat, m) === sender)}
+            load={(keyword, cursor) => searchMessages(chat.messages, chat.name, { keyword, cursor, sender, ...range })}
             getKey={(m) => m.id}
-            getText={(m) => m.text + (m.file?.name ?? '')}
           >
             {(m) => (
               <button
@@ -63,7 +78,7 @@ export function RecordsDialog({ chat, view, onClose, onJump }: Props) {
                 className="focus-ring block w-full rounded-lg p-2 text-left text-xs hover:bg-hover"
               >
                 <span className="text-muted">
-                  {senderOf(chat, m)} · {m.day ?? '今天'} {m.time}
+                  {senderOf(chat, m)} · {dayLabel(m.at)} {timeLabel(m.at)}
                 </span>
                 <span className="line-clamp-2 text-sm">{preview({ ...m, from: undefined })}</span>
               </button>
@@ -87,12 +102,17 @@ export function RecordsDialog({ chat, view, onClose, onJump }: Props) {
               {!images.length && <p className="col-span-4 py-4 text-center text-xs text-muted">暂无图片</p>}
             </div>
           ) : (
-            <SearchList key={kind} label="文件" items={files} getKey={(m) => m.id} getText={(m) => m.file?.name ?? ''}>
+            <SearchList
+              key={kind}
+              label="文件"
+              load={(keyword, cursor) => searchMessages(chat.messages, chat.name, { keyword, cursor, kind })}
+              getKey={(m) => m.id}
+            >
               {(m) => (
                 <FileCard
                   name={m.file?.name ?? ''}
                   url={m.file?.url}
-                  meta={`${m.file?.size} · ${senderOf(chat, m)} · ${m.day ?? '今天'}`}
+                  meta={`${m.file?.size} · ${senderOf(chat, m)} · ${dayLabel(m.at)}`}
                   className="mb-1.5"
                 />
               )}

@@ -1171,19 +1171,23 @@
         "blocks/messenger/MessageItem.tsx",
         "blocks/messenger/RecordsDialog.tsx",
         "blocks/messenger/Sidebar.tsx",
+        "blocks/messenger/api.ts",
         "blocks/messenger/data.ts",
         "blocks/messenger/index.tsx"
       ],
       "npm": [
+        "dayjs",
         "lucide-react"
       ],
       "components": [
         "avatar",
         "badge",
         "button",
+        "calendar",
         "chat-composer",
         "checkbox",
         "context-menu",
+        "date-range-picker",
         "dialog",
         "empty-state",
         "file-card",

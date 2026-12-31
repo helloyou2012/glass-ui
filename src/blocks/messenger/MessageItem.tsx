@@ -5,6 +5,7 @@ import { ImagePreview } from '../../components/ui/image-preview';
 import type { MenuEntry } from '../../components/ui/menu';
 import { cn } from '../../lib/cn';
 import type { Chat, Msg } from './data';
+import { timeLabel } from './data';
 
 /** 文本里的网址转成链接 */
 const linkify = (text: string) =>
@@ -76,7 +77,7 @@ export function MessageItem({ chat, m, grouped, last, menu, onRetry }: Props) {
           </ul>
         )}
         <span className="text-[11px] text-muted">
-          <time>{m.time}</time>
+          <time>{timeLabel(m.at)}</time>
           {m.forwarded && ' · 转发'}
           {m.mine && m.status === 'sending' && ' · 发送中…'}
           {m.mine && m.status === 'failed' && (

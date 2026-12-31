@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import Messenger from '../blocks/messenger';
@@ -65,7 +65,7 @@ describe('桌面即时通讯模板', () => {
     expect(screen.getByRole('list', { name: '群成员' }).children).toHaveLength(1);
     await userEvent.click(screen.getByRole('button', { name: '聊天记录' }));
     await userEvent.type(await screen.findByRole('textbox', { name: '搜索聊天记录' }), '两点');
-    expect(screen.getByRole('list', { name: '聊天记录' })).toHaveTextContent('下午两点过一遍');
+    await waitFor(() => expect(screen.getByRole('list', { name: '聊天记录' })).toHaveTextContent('下午两点过一遍'));
   });
 
   it('建群并保留草稿', async () => {
@@ -102,7 +102,20 @@ describe('桌面即时通讯模板', () => {
     await userEvent.click(screen.getByRole('button', { name: '图片与文件' }));
     await userEvent.click(await screen.findByRole('button', { name: '表格' }));
     const list = screen.getByRole('list', { name: '文件' });
-    expect(list).toHaveTextContent('迭代排期.xlsx');
+    await waitFor(() => expect(list).toHaveTextContent('迭代排期.xlsx'));
     expect(list).not.toHaveTextContent('周报.docx');
+  });
+
+  it('聊天记录分页并按日期筛选', async () => {
+    render(<Messenger />);
+    await userEvent.click(screen.getByRole('button', { name: '会话信息' }));
+    await userEvent.click(screen.getByRole('button', { name: '聊天记录' }));
+    const list = await screen.findByRole('list', { name: '聊天记录' });
+    await waitFor(() => expect(list.children).toHaveLength(30));
+    await userEvent.click(screen.getByRole('button', { name: /加载更多/ }));
+    await waitFor(() => expect(list.children).toHaveLength(60));
+    await userEvent.click(screen.getByRole('button', { name: /全部日期/ }));
+    await userEvent.click(await screen.findByRole('button', { name: '今天' }));
+    await waitFor(() => expect(screen.getByRole('list', { name: '聊天记录' }).children).toHaveLength(2));
   });
 });
