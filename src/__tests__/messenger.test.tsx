@@ -26,8 +26,8 @@ describe('桌面即时通讯模板', () => {
 
   it('展开群成员并发起单聊', async () => {
     render(<Messenger />);
-    await userEvent.click(screen.getByRole('button', { name: '群成员' }));
-    await userEvent.click(screen.getByRole('button', { name: /陈可.*设计师/ }));
+    await userEvent.click(screen.getByRole('button', { name: '会话信息' }));
+    await userEvent.click(screen.getByRole('button', { name: '陈陈可' }));
     expect(screen.getByRole('heading', { name: '陈可' })).toBeInTheDocument();
     expect(screen.queryByRole('complementary')).toBeNull();
   });
@@ -53,5 +53,15 @@ describe('桌面即时通讯模板', () => {
     await userEvent.click(screen.getByRole('button', { name: '发消息' }));
     expect(screen.getByRole('heading', { name: '陈可' })).toBeInTheDocument();
     expect(await screen.findByRole('textbox', { name: '消息内容' })).toBeInTheDocument();
+  });
+
+  it('引用回复，并在侧栏查找记录', async () => {
+    render(<Messenger />);
+    fireEvent.contextMenu(screen.getByText('好的，我把深色模式的稿子也带上', { selector: 'p' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: '回复' }));
+    expect(screen.getByRole('button', { name: '取消回复' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '会话信息' }));
+    await userEvent.type(screen.getByRole('textbox', { name: '查找聊天记录' }), '两点');
+    expect(screen.getByRole('list', { name: '查找结果' })).toHaveTextContent('下午两点过一遍');
   });
 });
