@@ -130,7 +130,7 @@ if (cmd === 'list') {
     lib: blocks.flatMap((b) => b.lib),
   });
   console.log(`添加 ${names.length} 个页面模板，依赖 ${r.comps.length} 个组件：`);
-  report([...blocks.map((b) => b.file), ...r.comps.map((n) => registry.components[n].file), ...r.libs]);
+  report([...blocks.flatMap((b) => b.files), ...r.comps.map((n) => registry.components[n].file), ...r.libs]);
   if (!existsSync(join(dir, 'glass.css'))) console.log('  提示：还没有 glass.css，请先运行 glass-ui init 写入样式令牌');
   install(['clsx', 'tailwind-merge', ...r.npm]);
 } else console.log(help);

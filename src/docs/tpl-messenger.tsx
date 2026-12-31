@@ -1,5 +1,5 @@
 import Messenger from '../blocks/messenger';
-import src from '../blocks/messenger.tsx?raw';
+import src from '../blocks/messenger/index.tsx?raw';
 import { BlockPage } from './BlockPage';
 
 export default function MessengerBlock() {

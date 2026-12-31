@@ -382,6 +382,16 @@
         "lib/cn.ts"
       ]
     },
+    "file-card": {
+      "file": "components/ui/file-card.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
     "file-upload": {
       "file": "components/ui/file-upload.tsx",
       "npm": [
@@ -681,6 +691,16 @@
         "@base-ui/react"
       ],
       "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
+    "search-list": {
+      "file": "components/ui/search-list.tsx",
+      "npm": [],
+      "components": [
+        "input"
+      ],
       "lib": [
         "lib/cn.ts"
       ]
@@ -1031,7 +1051,9 @@
   },
   "blocks": {
     "audit": {
-      "file": "blocks/audit.tsx",
+      "files": [
+        "blocks/audit.tsx"
+      ],
       "npm": [
         "lucide-react"
       ],
@@ -1045,7 +1067,9 @@
       "lib": []
     },
     "chatbox": {
-      "file": "blocks/chatbox.tsx",
+      "files": [
+        "blocks/chatbox.tsx"
+      ],
       "npm": [
         "lucide-react",
         "motion"
@@ -1071,7 +1095,9 @@
       "lib": []
     },
     "dashboard": {
-      "file": "blocks/dashboard.tsx",
+      "files": [
+        "blocks/dashboard.tsx"
+      ],
       "npm": [
         "lucide-react"
       ],
@@ -1089,7 +1115,9 @@
       "lib": []
     },
     "list-detail": {
-      "file": "blocks/list-detail.tsx",
+      "files": [
+        "blocks/list-detail.tsx"
+      ],
       "npm": [
         "lucide-react"
       ],
@@ -1112,7 +1140,9 @@
       ]
     },
     "login": {
-      "file": "blocks/login.tsx",
+      "files": [
+        "blocks/login.tsx"
+      ],
       "npm": [
         "@hookform/resolvers",
         "lucide-react",
@@ -1132,7 +1162,18 @@
       "lib": []
     },
     "messenger": {
-      "file": "blocks/messenger.tsx",
+      "files": [
+        "blocks/messenger/ChatView.tsx",
+        "blocks/messenger/ContactDetail.tsx",
+        "blocks/messenger/ForwardDialog.tsx",
+        "blocks/messenger/GroupDialog.tsx",
+        "blocks/messenger/InfoPanel.tsx",
+        "blocks/messenger/MessageItem.tsx",
+        "blocks/messenger/RecordsDialog.tsx",
+        "blocks/messenger/Sidebar.tsx",
+        "blocks/messenger/data.ts",
+        "blocks/messenger/index.tsx"
+      ],
       "npm": [
         "lucide-react"
       ],
@@ -1145,10 +1186,13 @@
         "context-menu",
         "dialog",
         "empty-state",
+        "file-card",
         "image-preview",
         "input",
         "menu",
         "popover",
+        "search-list",
+        "segmented",
         "switch",
         "toolbar"
       ],
@@ -1157,7 +1201,9 @@
       ]
     },
     "roles": {
-      "file": "blocks/roles.tsx",
+      "files": [
+        "blocks/roles.tsx"
+      ],
       "npm": [],
       "components": [
         "badge",
@@ -1171,7 +1217,9 @@
       ]
     },
     "settings": {
-      "file": "blocks/settings.tsx",
+      "files": [
+        "blocks/settings.tsx"
+      ],
       "npm": [],
       "components": [
         "alert-dialog",
@@ -1195,7 +1243,9 @@
       ]
     },
     "users": {
-      "file": "blocks/users.tsx",
+      "files": [
+        "blocks/users.tsx"
+      ],
       "npm": [
         "lucide-react"
       ],

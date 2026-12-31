@@ -27,7 +27,7 @@ describe('桌面即时通讯模板', () => {
   it('展开群成员并发起单聊', async () => {
     render(<Messenger />);
     await userEvent.click(screen.getByRole('button', { name: '会话信息' }));
-    await userEvent.click(screen.getByRole('button', { name: '陈陈可' }));
+    await userEvent.click(screen.getByRole('button', { name: /陈可 设计师/ }));
     expect(screen.getByRole('heading', { name: '陈可' })).toBeInTheDocument();
     expect(screen.queryByRole('complementary')).toBeNull();
   });
@@ -61,8 +61,11 @@ describe('桌面即时通讯模板', () => {
     await userEvent.click(await screen.findByRole('menuitem', { name: '回复' }));
     expect(screen.getByRole('button', { name: '取消回复' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: '会话信息' }));
-    await userEvent.type(screen.getByRole('textbox', { name: '查找聊天记录' }), '两点');
-    expect(screen.getByRole('list', { name: '查找结果' })).toHaveTextContent('下午两点过一遍');
+    await userEvent.type(screen.getByRole('textbox', { name: '搜索群成员' }), '成员199');
+    expect(screen.getByRole('list', { name: '群成员' }).children).toHaveLength(1);
+    await userEvent.click(screen.getByRole('button', { name: '聊天记录' }));
+    await userEvent.type(await screen.findByRole('textbox', { name: '搜索聊天记录' }), '两点');
+    expect(screen.getByRole('list', { name: '聊天记录' })).toHaveTextContent('下午两点过一遍');
   });
 
   it('建群并保留草稿', async () => {
@@ -91,5 +94,15 @@ describe('桌面即时通讯模板', () => {
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: /林晓/ }));
     expect(screen.getByRole('heading', { name: '林晓' })).toBeInTheDocument();
     online.mockRestore();
+  });
+
+  it('群文件按类型分类检索', async () => {
+    render(<Messenger />);
+    await userEvent.click(screen.getByRole('button', { name: '会话信息' }));
+    await userEvent.click(screen.getByRole('button', { name: '图片与文件' }));
+    await userEvent.click(await screen.findByRole('button', { name: '表格' }));
+    const list = screen.getByRole('list', { name: '文件' });
+    expect(list).toHaveTextContent('迭代排期.xlsx');
+    expect(list).not.toHaveTextContent('周报.docx');
   });
 });

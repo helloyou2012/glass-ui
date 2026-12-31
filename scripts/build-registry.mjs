@@ -24,6 +24,8 @@ const analyze = (rel) => {
         const n = target.replace('components/ui/', '');
         if (n !== 'index') components.add(n);
       } else if (target.startsWith('lib/')) libs.add(target);
+      // 目录型模板允许引用同目录下的文件
+      else if (rel.split('/').length === 3 && target.startsWith(`${dirname(rel)}/`)) continue;
       else throw new Error(`${rel} 引用了注册表之外的文件：${spec}`);
     } else if (!skip.has(npmName(spec))) npm.add(npmName(spec));
   }
@@ -53,13 +55,18 @@ for (const f of readdirSync(join(src, 'components/ui')).filter((f) => f.endsWith
     lib: [...a.libs].map((l) => libPath(l.replace(/\.tsx?$/, '')) ?? l).sort(),
   };
 }
-for (const f of readdirSync(join(src, 'blocks')).filter((f) => f.endsWith('.tsx'))) {
-  const a = analyze(`blocks/${f}`);
-  registry.blocks[f.replace('.tsx', '')] = {
-    file: `blocks/${f}`,
-    npm: [...a.npm].sort(),
-    components: [...a.components].sort(),
-    lib: [...a.libs].map((l) => libPath(l.replace(/\.tsx?$/, '')) ?? l).sort(),
+// 模板可以是单个 .tsx，也可以是一个目录
+for (const e of readdirSync(join(src, 'blocks'), { withFileTypes: true })) {
+  const files = e.isDirectory()
+    ? readdirSync(join(src, 'blocks', e.name)).map((f) => `blocks/${e.name}/${f}`)
+    : [`blocks/${e.name}`];
+  const parts = files.map(analyze);
+  const merge = (key) => [...new Set(parts.flatMap((p) => [...p[key]]))].sort();
+  registry.blocks[e.name.replace('.tsx', '')] = {
+    files,
+    npm: merge('npm'),
+    components: merge('components'),
+    lib: merge('libs').map((l) => libPath(l.replace(/\.tsx?$/, '')) ?? l),
   };
 }
 registry.versions = Object.fromEntries(
@@ -76,9 +83,9 @@ for (const c of Object.values(registry.components)) {
   mkdirSync(dirname(join(out, 'files', c.file)), { recursive: true });
   cpSync(join(src, c.file), join(out, 'files', c.file));
 }
-for (const c of Object.values(registry.blocks)) {
-  mkdirSync(dirname(join(out, 'files', c.file)), { recursive: true });
-  cpSync(join(src, c.file), join(out, 'files', c.file));
+for (const file of Object.values(registry.blocks).flatMap((b) => b.files)) {
+  mkdirSync(dirname(join(out, 'files', file)), { recursive: true });
+  cpSync(join(src, file), join(out, 'files', file));
 }
 for (const l of Object.keys(registry.lib)) {
   mkdirSync(dirname(join(out, 'files', l)), { recursive: true });
