@@ -13,7 +13,8 @@ export function Avatar({ src, name, size = 'md', className }: AvatarProps) {
   return (
     <BaseAvatar.Root
       className={cn(
-        'glass inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full font-medium',
+        // 纯色底：主色与表面色混合，不透明、无边框，随主题变化
+        'inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--primary)_14%,var(--surface))] font-medium',
         sizes[size],
         className,
       )}
