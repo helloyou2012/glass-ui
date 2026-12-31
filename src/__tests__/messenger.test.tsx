@@ -27,7 +27,7 @@ describe('桌面即时通讯模板', () => {
   it('展开群成员并发起单聊', async () => {
     render(<Messenger />);
     await userEvent.click(screen.getByRole('button', { name: '会话信息' }));
-    await userEvent.click(screen.getByRole('button', { name: /陈可 设计师/ }));
+    await userEvent.click(screen.getByRole('button', { name: /陈可\s*设计师/ }));
     expect(screen.getByRole('heading', { name: '陈可' })).toBeInTheDocument();
     expect(screen.queryByRole('complementary')).toBeNull();
   });
@@ -117,5 +117,17 @@ describe('桌面即时通讯模板', () => {
     await userEvent.click(screen.getByRole('button', { name: /全部日期/ }));
     await userEvent.click(await screen.findByRole('button', { name: '今天' }));
     await waitFor(() => expect(screen.getByRole('list', { name: '聊天记录' }).children).toHaveLength(2));
+  });
+
+  it('群详情页成员可搜索，点成员发消息', async () => {
+    render(<Messenger />);
+    await userEvent.click(screen.getByRole('button', { name: '通讯录' }));
+    await userEvent.click(screen.getByRole('button', { name: /设计评审群/ }));
+    const list = screen.getByRole('list', { name: '群成员' });
+    expect(list.children).toHaveLength(50);
+    await userEvent.type(screen.getByRole('textbox', { name: '搜索群成员' }), '成员150');
+    expect(list.children).toHaveLength(1);
+    await userEvent.click(within(list).getByRole('button'));
+    expect(screen.getByRole('heading', { name: '成员150' })).toBeInTheDocument();
   });
 });

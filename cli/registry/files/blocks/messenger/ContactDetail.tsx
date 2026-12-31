@@ -6,13 +6,14 @@ import { EmptyState } from '../../components/ui/empty-state';
 import { Input } from '../../components/ui/input';
 import { cn } from '../../lib/cn';
 import { type Contact, contacts } from './data';
+import { MemberList } from './MemberList';
 
 interface Props {
   contact?: Contact;
   note: string;
   onNote: (note: string) => void;
   onView: (name: string | null) => void;
-  onTalk: (contact: Contact) => void;
+  onTalk: (target: Pick<Contact, 'name' | 'title' | 'members'>) => void;
 }
 
 export function ContactDetail({ contact, note, onNote, onView, onTalk }: Props) {
@@ -34,7 +35,11 @@ export function ContactDetail({ contact, note, onNote, onView, onTalk }: Props) 
                 <Avatar name={contact.name} size="lg" className="size-20 text-2xl" />
                 <div className="min-w-0">
                   <h2 className="text-xl font-semibold">{contact.name}</h2>
-                  <p className="text-muted">{[contact.dept, contact.title].filter(Boolean).join(' · ')}</p>
+                  <p className="text-muted">
+                    {contact.members
+                      ? `${contact.title} · ${contact.members.length} 位成员`
+                      : [contact.dept, contact.title].filter(Boolean).join(' · ')}
+                  </p>
                   {!contact.members && (
                     <p className={cn('text-xs', contact.online ? 'text-success' : 'text-muted')}>
                       ● {contact.online ? '在线' : '离线'}
@@ -56,22 +61,25 @@ export function ContactDetail({ contact, note, onNote, onView, onTalk }: Props) 
                   </Button>
                 )}
               </div>
-              <dl className="grid grid-cols-[5rem_1fr] gap-y-3 rounded-xl border border-line p-4">
-                {(contact.members
-                  ? [['成员', contact.members.map((m) => m.name).join('、')]]
-                  : [
-                      ['邮箱', contact.email],
-                      ['手机', contact.phone],
-                      ['部门', contact.dept],
-                      ['所在地', contact.city],
-                    ]
-                ).map(([k, v]) => (
-                  <Fragment key={k}>
-                    <dt className="text-muted">{k}</dt>
-                    <dd className="break-all">{v}</dd>
-                  </Fragment>
-                ))}
-              </dl>
+              {contact.members ? (
+                <section aria-label="成员" className="rounded-xl border border-line p-3">
+                  <MemberList key={contact.name} members={contact.members} onTalk={onTalk} />
+                </section>
+              ) : (
+                <dl className="grid grid-cols-[5rem_1fr] gap-y-3 rounded-xl border border-line p-4">
+                  {[
+                    ['邮箱', contact.email],
+                    ['手机', contact.phone],
+                    ['部门', contact.dept],
+                    ['所在地', contact.city],
+                  ].map(([k, v]) => (
+                    <Fragment key={k}>
+                      <dt className="text-muted">{k}</dt>
+                      <dd className="break-all">{v}</dd>
+                    </Fragment>
+                  ))}
+                </dl>
+              )}
               <Input aria-label="备注" placeholder="添加备注" value={note} onChange={(e) => onNote(e.target.value)} />
               {!contact.members && (
                 <div>

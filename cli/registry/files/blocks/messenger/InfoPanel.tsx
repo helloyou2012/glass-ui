@@ -1,10 +1,9 @@
 import { Search, X } from 'lucide-react';
 import { Avatar } from '../../components/ui/avatar';
 import { Button } from '../../components/ui/button';
-import { SearchList } from '../../components/ui/search-list';
 import { Switch } from '../../components/ui/switch';
-import { cn } from '../../lib/cn';
 import type { Chat } from './data';
+import { MemberList } from './MemberList';
 
 interface Props {
   chat: Chat;
@@ -61,30 +60,7 @@ export function InfoPanel({ chat, onClose, onToggle, onTalk, onHistory, onFiles,
       )}
       {chat.members && (
         <div className="border-t border-line p-3">
-          <SearchList
-            key={chat.id}
-            label="群成员"
-            items={chat.members}
-            getKey={(p) => p.name}
-            getText={(p) => p.name + p.title}
-          >
-            {(p) => (
-              <button
-                type="button"
-                disabled={p.name === '我'}
-                onClick={() => onTalk(p)}
-                className="focus-ring flex w-full items-center gap-2 rounded-lg p-1.5 text-left enabled:hover:bg-hover"
-              >
-                <Avatar size="sm" name={p.name} />
-                <span className="min-w-0 flex-1 truncate">
-                  {p.name} <span className="text-xs text-muted">{p.title}</span>
-                </span>
-                <span className={cn('text-[11px]', p.online ? 'text-success' : 'text-muted')}>
-                  {p.online ? '在线' : '离线'}
-                </span>
-              </button>
-            )}
-          </SearchList>
+          <MemberList key={chat.id} members={chat.members} onTalk={onTalk} />
         </div>
       )}
       <div className="mt-auto border-t border-line p-3">

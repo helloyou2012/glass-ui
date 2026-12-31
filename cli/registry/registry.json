@@ -1168,6 +1168,7 @@
         "blocks/messenger/ForwardDialog.tsx",
         "blocks/messenger/GroupDialog.tsx",
         "blocks/messenger/InfoPanel.tsx",
+        "blocks/messenger/MemberList.tsx",
         "blocks/messenger/MessageItem.tsx",
         "blocks/messenger/RecordsDialog.tsx",
         "blocks/messenger/Sidebar.tsx",
