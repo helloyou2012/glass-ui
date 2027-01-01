@@ -31,6 +31,17 @@ describe('Markdown 富内容', () => {
     const { container } = render(<Markdown>{'$$\nE=mc^2\n$$\n\n```mermaid\ngraph TD; A-->B\n```'}</Markdown>);
     await waitFor(() => expect(container.querySelector('.katex')).not.toBeNull(), { timeout: 5000 });
     expect(await screen.findByRole('img', { name: 'mermaid 图表' }, { timeout: 5000 })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'PNG' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: '下载 PNG' })).toBeEnabled();
+  });
+
+  it('块可收起，操作按钮悬停显示 tooltip', async () => {
+    const user = userEvent.setup();
+    render(<Markdown>{'```ts\nconst a = 1;\n```'}</Markdown>);
+    await user.hover(screen.getByRole('button', { name: '复制代码' }));
+    expect(await screen.findByText('复制代码', {}, { timeout: 2000 })).toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: '收起' });
+    await user.click(toggle);
+    expect(screen.getByRole('button', { name: '展开' })).toHaveAttribute('aria-expanded', 'false');
+    expect(document.getElementById(toggle.getAttribute('aria-controls') ?? '')).not.toBeVisible();
   });
 });

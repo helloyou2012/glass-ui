@@ -5,8 +5,11 @@ import remarkMath from 'remark-math';
 import { cn } from '../../lib/cn';
 import { normalizeMath } from '../../lib/markdown-utils';
 import { CodeBlock } from './code-block';
+import { CopyButton } from './copy-button';
+import { MarkdownBlock } from './markdown-block';
 import { MarkdownTable } from './markdown-table';
 import { Mermaid } from './mermaid';
+import { Tooltip } from './tooltip';
 
 type Plugins = NonNullable<Options['rehypePlugins']>;
 let katexPlugin: Plugins | null = null;
@@ -58,10 +61,16 @@ const components: Options['components'] = {
     const code = textOf(children.props.children).replace(/\n$/, '');
     if (lang === 'mermaid') return <Mermaid code={code} />;
     return (
-      <div className="gl-block">
-        <div className="text-xs text-muted">{lang}</div>
-        <CodeBlock code={code} lang={lang} />
-      </div>
+      <MarkdownBlock
+        title={lang}
+        actions={
+          <Tooltip content="复制代码">
+            <CopyButton value={code} label="复制代码" />
+          </Tooltip>
+        }
+      >
+        <CodeBlock code={code} lang={lang} copyable={false} />
+      </MarkdownBlock>
     );
   },
 };

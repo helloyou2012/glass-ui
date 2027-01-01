@@ -1,10 +1,11 @@
-import { Code, Download, Image } from 'lucide-react';
+import { Code, FileCode, Image } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { download } from '../../lib/markdown-utils';
 import { useTheme } from '../../lib/theme';
-import { Button } from './button';
 import { CodeBlock } from './code-block';
 import { CopyButton } from './copy-button';
+import { BlockAction, MarkdownBlock } from './markdown-block';
+import { Tooltip } from './tooltip';
 
 /** SVG 转 2 倍清晰度的 PNG */
 async function toPng(svg: string, background: string) {
@@ -72,39 +73,35 @@ export function Mermaid({ code }: { code: string }) {
       .catch(() => setNotice('PNG 导出失败，请下载 SVG'));
 
   return (
-    <figure className="gl-block">
-      <div className="flex items-center justify-end gap-1">
-        <span className="mr-auto text-xs text-muted">{notice || 'mermaid'}</span>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-pressed={source}
-          icon={<Code className="size-3.5" />}
-          onClick={() => setSource((v) => !v)}
-        >
-          源码
-        </Button>
-        <CopyButton value={code} label="复制图表源码" />
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={!svg || failed}
-          icon={<Download className="size-3.5" />}
-          onClick={() => download('diagram.svg', new Blob([svg], { type: 'image/svg+xml' }))}
-        >
-          SVG
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={!svg || failed}
-          icon={<Image className="size-3.5" />}
-          onClick={() => void png()}
-        >
-          PNG
-        </Button>
-      </div>
-      {failed && <p className="text-xs text-danger">图表语法有误，显示源码</p>}
+    <MarkdownBlock
+      title={notice || 'mermaid'}
+      actions={
+        <>
+          <BlockAction
+            label={source ? '查看图表' : '查看源码'}
+            aria-pressed={source}
+            icon={<Code className="size-3.5" />}
+            onClick={() => setSource((v) => !v)}
+          />
+          <Tooltip content="复制图表源码">
+            <CopyButton value={code} label="复制图表源码" />
+          </Tooltip>
+          <BlockAction
+            label="下载 SVG"
+            disabled={!svg || failed}
+            icon={<FileCode className="size-3.5" />}
+            onClick={() => download('diagram.svg', new Blob([svg], { type: 'image/svg+xml' }))}
+          />
+          <BlockAction
+            label="下载 PNG"
+            disabled={!svg || failed}
+            icon={<Image className="size-3.5" />}
+            onClick={() => void png()}
+          />
+        </>
+      }
+    >
+      {failed && <p className="px-3 pt-2 text-xs text-danger">图表语法有误，显示源码</p>}
       {source || failed || !svg ? (
         <CodeBlock code={code} copyable={false} />
       ) : (
@@ -112,11 +109,11 @@ export function Mermaid({ code }: { code: string }) {
         <div
           role="img"
           aria-label="mermaid 图表"
-          className="flex justify-center overflow-x-auto [&>svg]:max-w-full"
+          className="flex justify-center overflow-x-auto p-3 [&>svg]:max-w-full"
           // biome-ignore lint/security/noDangerouslySetInnerHtml: 内容来自 mermaid 的清洗结果
           dangerouslySetInnerHTML={{ __html: svg }}
         />
       )}
-    </figure>
+    </MarkdownBlock>
   );
 }

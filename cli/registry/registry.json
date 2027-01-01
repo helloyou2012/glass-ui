@@ -476,6 +476,19 @@
         "lib/cn.ts"
       ]
     },
+    "markdown-block": {
+      "file": "components/ui/markdown-block.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [
+        "button",
+        "tooltip"
+      ],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
     "markdown-editor": {
       "file": "components/ui/markdown-editor.tsx",
       "npm": [
@@ -503,8 +516,9 @@
         "lucide-react"
       ],
       "components": [
-        "button",
-        "copy-button"
+        "copy-button",
+        "markdown-block",
+        "tooltip"
       ],
       "lib": [
         "lib/markdown-utils.ts"
@@ -519,8 +533,11 @@
       ],
       "components": [
         "code-block",
+        "copy-button",
+        "markdown-block",
         "markdown-table",
-        "mermaid"
+        "mermaid",
+        "tooltip"
       ],
       "lib": [
         "lib/cn.ts",
@@ -557,9 +574,10 @@
         "lucide-react"
       ],
       "components": [
-        "button",
         "code-block",
-        "copy-button"
+        "copy-button",
+        "markdown-block",
+        "tooltip"
       ],
       "lib": [
         "lib/markdown-utils.ts",

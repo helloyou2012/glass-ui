@@ -42,6 +42,7 @@ export * from './kanban';
 export * from './kbd';
 export * from './layout';
 export * from './markdown';
+export * from './markdown-block';
 export * from './markdown-editor';
 export * from './markdown-table';
 export * from './menu';
