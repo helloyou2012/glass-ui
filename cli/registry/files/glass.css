@@ -829,19 +829,23 @@ html[data-theme='slate'][data-glass='off'] {
   margin: 0;
   padding: 10px 12px;
 }
+/* 按内容撑开，超出容器时左右滚动；不足时铺满 */
 .gl-prose .gl-block table {
   display: table;
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
 }
-/* 外框由容器提供，去掉表格最外圈边线 */
-.gl-prose .gl-block tr > :first-child {
-  border-left: 0;
+/* 只要横线，表头用底色区分 */
+.gl-prose .gl-block th,
+.gl-prose .gl-block td {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0.45em 0.9em;
+  white-space: nowrap;
 }
-.gl-prose .gl-block tr > :last-child {
-  border-right: 0;
-}
-.gl-prose .gl-block thead tr > * {
-  border-top: 0;
+.gl-prose .gl-block th {
+  background: var(--fill);
+  font-weight: 600;
 }
 .gl-prose .gl-block tbody tr:last-child > * {
   border-bottom: 0;
