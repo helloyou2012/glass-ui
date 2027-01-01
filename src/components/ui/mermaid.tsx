@@ -1,0 +1,122 @@
+import { Code, Download, Image } from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
+import { download } from '../../lib/markdown-utils';
+import { useTheme } from '../../lib/theme';
+import { Button } from './button';
+import { CodeBlock } from './code-block';
+import { CopyButton } from './copy-button';
+
+/** SVG 转 2 倍清晰度的 PNG */
+async function toPng(svg: string, background: string) {
+  const el = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+  const [, , w = 800, h = 600] = (el.getAttribute('viewBox') ?? '').split(/\s+/).map(Number);
+  el.setAttribute('width', String(w));
+  el.setAttribute('height', String(h));
+  const img = new window.Image();
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(el))}`;
+  await img.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = w * 2;
+  canvas.height = h * 2;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('canvas 不可用');
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('导出失败')))));
+}
+
+/** Mermaid 图表：按需加载，可复制源码、下载 SVG / PNG */
+export function Mermaid({ code }: { code: string }) {
+  const id = `mmd-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const dark = useTheme().resolved === 'dark';
+  const [svg, setSvg] = useState('');
+  const [failed, setFailed] = useState(false);
+  const [source, setSource] = useState(false);
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    // 流式输出时源码频繁变化，稍等再渲染
+    const timer = setTimeout(async () => {
+      try {
+        const { default: mermaid } = await import('mermaid');
+        // htmlLabels 不在类型声明里，所以先赋给变量再传入
+        const config = {
+          startOnLoad: false,
+          securityLevel: 'strict' as const,
+          theme: dark ? ('dark' as const) : ('default' as const),
+          // 不用 HTML 标签：foreignObject 会让导出 PNG 失败
+          htmlLabels: false,
+        };
+        mermaid.initialize(config);
+        await mermaid.parse(code);
+        const result = await mermaid.render(id, code);
+        if (alive) {
+          setSvg(result.svg);
+          setFailed(false);
+        }
+      } catch {
+        if (alive) setFailed(true);
+      }
+    }, 250);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [code, dark, id]);
+
+  const png = () =>
+    toPng(svg, dark ? '#1b2130' : '#ffffff')
+      .then((blob) => download('diagram.png', blob))
+      .catch(() => setNotice('PNG 导出失败，请下载 SVG'));
+
+  return (
+    <figure className="gl-block">
+      <div className="flex items-center justify-end gap-1">
+        <span className="mr-auto text-xs text-muted">{notice || 'mermaid'}</span>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-pressed={source}
+          icon={<Code className="size-3.5" />}
+          onClick={() => setSource((v) => !v)}
+        >
+          源码
+        </Button>
+        <CopyButton value={code} label="复制图表源码" />
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={!svg || failed}
+          icon={<Download className="size-3.5" />}
+          onClick={() => download('diagram.svg', new Blob([svg], { type: 'image/svg+xml' }))}
+        >
+          SVG
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={!svg || failed}
+          icon={<Image className="size-3.5" />}
+          onClick={() => void png()}
+        >
+          PNG
+        </Button>
+      </div>
+      {failed && <p className="text-xs text-danger">图表语法有误，显示源码</p>}
+      {source || failed || !svg ? (
+        <CodeBlock code={code} copyable={false} />
+      ) : (
+        // securityLevel: strict 下 mermaid 会清洗输出
+        <div
+          role="img"
+          aria-label="mermaid 图表"
+          className="flex justify-center overflow-x-auto [&>svg]:max-w-full"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: 内容来自 mermaid 的清洗结果
+          dangerouslySetInnerHTML={{ __html: svg }}
+        />
+      )}
+    </figure>
+  );
+}

@@ -758,3 +758,22 @@ html[data-theme='slate'][data-glass='off'] {
     animation: none;
   }
 }
+
+/* Markdown 里的代码块、表格、图表容器 */
+.gl-prose .gl-block {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.gl-prose .gl-block pre {
+  background: none;
+  padding: 4px 0;
+}
+.gl-prose .gl-block table {
+  display: table;
+  width: 100%;
+}
+.gl-prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}

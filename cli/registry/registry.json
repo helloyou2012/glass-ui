@@ -497,15 +497,34 @@
         "lib/markdown-commands.ts"
       ]
     },
+    "markdown-table": {
+      "file": "components/ui/markdown-table.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [
+        "button",
+        "copy-button"
+      ],
+      "lib": [
+        "lib/markdown-utils.ts"
+      ]
+    },
     "markdown": {
       "file": "components/ui/markdown.tsx",
       "npm": [
         "react-markdown",
-        "remark-gfm"
+        "remark-gfm",
+        "remark-math"
       ],
-      "components": [],
+      "components": [
+        "code-block",
+        "markdown-table",
+        "mermaid"
+      ],
       "lib": [
-        "lib/cn.ts"
+        "lib/cn.ts",
+        "lib/markdown-utils.ts"
       ]
     },
     "menu": {
@@ -530,6 +549,21 @@
       "lib": [
         "lib/cn.ts",
         "lib/styles.ts"
+      ]
+    },
+    "mermaid": {
+      "file": "components/ui/mermaid.tsx",
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [
+        "button",
+        "code-block",
+        "copy-button"
+      ],
+      "lib": [
+        "lib/markdown-utils.ts",
+        "lib/theme.tsx"
       ]
     },
     "message-list": {
@@ -1028,6 +1062,10 @@
       ],
       "lib": []
     },
+    "lib/markdown-utils.ts": {
+      "npm": [],
+      "lib": []
+    },
     "lib/styles.ts": {
       "npm": [],
       "lib": []
@@ -1291,6 +1329,7 @@
     "@lezer/highlight": "^1.2.5",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
     "clsx": "^2.1.1",
     "tailwind-merge": "^3.7.3",
     "@hookform/resolvers": "^7.0.24",
