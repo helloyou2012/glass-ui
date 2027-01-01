@@ -34,7 +34,23 @@ const textOf = (node: ReactNode): string =>
   Array.isArray(node) ? node.map(textOf).join('') : typeof node === 'string' ? node : '';
 
 const components: Options['components'] = {
-  a: ({ node: _, ...p }) => <a {...p} target="_blank" rel="noreferrer noopener" />,
+  a: ({ node: _, href = '', ...p }) =>
+    href.startsWith('#') ? (
+      // 页内锚点（脚注）只滚动，不改地址栏，避免打乱宿主应用的路由
+      <a
+        {...p}
+        href={href}
+        onClick={(e) => {
+          e.preventDefault();
+          e.currentTarget
+            .closest('.gl-prose')
+            ?.querySelector(`[id="${href.slice(1)}"]`)
+            ?.scrollIntoView({ block: 'center' });
+        }}
+      />
+    ) : (
+      <a {...p} href={href} target="_blank" rel="noreferrer noopener" />
+    ),
   table: ({ node: _, ...p }) => <MarkdownTable {...p} />,
   pre: ({ children }) => {
     if (!isValidElement<{ className?: string; children?: ReactNode }>(children)) return <pre>{children}</pre>;

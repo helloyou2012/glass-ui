@@ -777,3 +777,60 @@ html[data-theme='slate'][data-glass='off'] {
   overflow-x: auto;
   overflow-y: hidden;
 }
+
+.gl-prose h1 {
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--line);
+}
+.gl-prose > h2,
+.gl-prose > h3 {
+  margin-top: 1.4em;
+}
+.gl-prose h4 {
+  font-weight: 600;
+}
+.gl-prose h5 {
+  font-size: 0.9em;
+  font-weight: 600;
+}
+.gl-prose h6 {
+  font-size: 0.85em;
+  font-weight: 600;
+  color: var(--muted);
+}
+.gl-prose ul ul {
+  list-style: circle;
+}
+.gl-prose ul ul ul {
+  list-style: square;
+}
+.gl-prose li + li {
+  margin-top: 0.25em;
+}
+.gl-prose blockquote > * + * {
+  margin-top: 0.5em;
+}
+.gl-prose img {
+  max-width: 100%;
+  border-radius: 10px;
+}
+.gl-prose del {
+  color: var(--muted);
+}
+.gl-prose sup a {
+  text-decoration: none;
+  padding: 0 0.15em;
+}
+.gl-prose .footnotes {
+  border-top: 1px solid var(--line);
+  padding-top: 0.6em;
+  font-size: 0.9em;
+  color: var(--muted);
+}
+.gl-prose .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
