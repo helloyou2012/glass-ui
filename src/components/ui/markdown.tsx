@@ -7,6 +7,7 @@ import { normalizeMath } from '../../lib/markdown-utils';
 import { CodeBlock } from './code-block';
 import { CopyButton } from './copy-button';
 import { MarkdownBlock } from './markdown-block';
+import { MarkdownCell } from './markdown-cell';
 import { MarkdownTable } from './markdown-table';
 import { Mermaid } from './mermaid';
 import { Tooltip } from './tooltip';
@@ -55,6 +56,16 @@ const components: Options['components'] = {
       <a {...p} href={href} target="_blank" rel="noreferrer noopener" />
     ),
   table: ({ node: _, ...p }) => <MarkdownTable {...p} />,
+  th: ({ node: _, children, ...p }) => (
+    <th {...p}>
+      <MarkdownCell>{children}</MarkdownCell>
+    </th>
+  ),
+  td: ({ node: _, children, ...p }) => (
+    <td {...p}>
+      <MarkdownCell>{children}</MarkdownCell>
+    </td>
+  ),
   pre: ({ children }) => {
     if (!isValidElement<{ className?: string; children?: ReactNode }>(children)) return <pre>{children}</pre>;
     const lang = /language-([\w+-]+)/.exec(children.props.className ?? '')?.[1] ?? 'text';

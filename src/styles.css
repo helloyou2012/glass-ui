@@ -851,3 +851,8 @@ html[data-theme='slate'][data-glass='off'] {
 .gl-prose .gl-block tbody tr:last-child > * {
   border-bottom: 0;
 }
+.gl-prose .gl-cell {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

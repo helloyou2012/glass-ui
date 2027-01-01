@@ -489,6 +489,14 @@
         "lib/cn.ts"
       ]
     },
+    "markdown-cell": {
+      "file": "components/ui/markdown-cell.tsx",
+      "npm": [
+        "@base-ui/react"
+      ],
+      "components": [],
+      "lib": []
+    },
     "markdown-editor": {
       "file": "components/ui/markdown-editor.tsx",
       "npm": [
@@ -535,6 +543,7 @@
         "code-block",
         "copy-button",
         "markdown-block",
+        "markdown-cell",
         "markdown-table",
         "mermaid",
         "tooltip"

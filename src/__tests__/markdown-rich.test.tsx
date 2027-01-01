@@ -44,4 +44,19 @@ describe('Markdown 富内容', () => {
     expect(screen.getByRole('button', { name: '展开' })).toHaveAttribute('aria-expanded', 'false');
     expect(document.getElementById(toggle.getAttribute('aria-controls') ?? '')).not.toBeVisible();
   });
+
+  it('被截断的单元格悬停显示完整内容，未截断的不弹出', async () => {
+    const user = userEvent.setup();
+    const width = vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.textContent === '很长的内容' ? 500 : 0;
+    });
+    render(<Markdown>{'| a |\n|---|\n| 很长的内容 |\n| 短 |'}</Markdown>);
+    await user.hover(screen.getByText('短'));
+    await user.hover(screen.getByText('很长的内容'));
+    await waitFor(() => expect(screen.getAllByText('很长的内容')).toHaveLength(2), { timeout: 2000 });
+    expect(screen.getAllByText('短')).toHaveLength(1);
+    width.mockRestore();
+  });
 });
