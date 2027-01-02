@@ -7,29 +7,31 @@ const maskCode = (source: string) =>
     .map((part, i) => (i % 2 ? ' '.repeat(part.length) : part))
     .join('');
 
+/** 块公式生成中的占位地址，渲染成加载骨架 */
+export const PENDING_MATH = 'streamdown:incomplete-math';
+
 /**
  * 流式输出时，没写完的公式会在“解析失败的原文”和“公式”之间来回跳。
- * 在闭合前整段先收起，换成稳定的占位文字。
+ * 闭合前整段先收起：行内公式直接隐藏，块公式显示加载占位。
  */
 export function holdIncompleteMath(source: string) {
   const text = maskCode(source);
-  const cuts: number[] = [];
-  if ((text.split('$$').length - 1) % 2) cuts.push(text.lastIndexOf('$$'));
-  for (const [open, close] of [
-    ['\\[', '\\]'],
-    ['\\(', '\\)'],
-  ]) {
-    const at = text.lastIndexOf(open);
-    if (at > text.lastIndexOf(close)) cuts.push(at);
-  }
+  const block: number[] = [];
+  const inline: number[] = [];
+  if ((text.split('$$').length - 1) % 2) block.push(text.lastIndexOf('$$'));
+  if (text.lastIndexOf('\\[') > text.lastIndexOf('\\]')) block.push(text.lastIndexOf('\\['));
+  if (text.lastIndexOf('\\(') > text.lastIndexOf('\\)')) inline.push(text.lastIndexOf('\\('));
   // 末行落单的 $：后面像公式才收起，避免误伤金额
   const start = text.lastIndexOf('\n') + 1;
   const line = text.slice(start).replaceAll('$$', '  ');
   if ((line.split('$').length - 1) % 2) {
     const at = line.lastIndexOf('$');
-    if (/[\\^_{=]/.test(line.slice(at))) cuts.push(start + at);
+    if (/[\\^_{=]/.test(line.slice(at))) inline.push(start + at);
   }
-  return cuts.length ? `${source.slice(0, Math.min(...cuts))}*公式生成中…*` : source;
+  const cut = Math.min(...block, ...inline);
+  if (cut === Number.POSITIVE_INFINITY) return source;
+  const head = source.slice(0, cut);
+  return block.includes(cut) ? `${head}\n\n![](${PENDING_MATH})` : head;
 }
 
 /**

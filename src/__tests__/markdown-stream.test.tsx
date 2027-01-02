@@ -76,9 +76,13 @@ describe('已完成内容在流式中保持不变', () => {
 });
 
 describe('流式稳定性', () => {
-  it('未写完的公式收起为占位，金额不受影响', () => {
-    for (const s of ['$$\n\\int_{', '行内 $e^{i', '行内 \\(x_']) expect(holdIncompleteMath(s)).toContain('公式生成中');
+  it('未写完的行内公式隐藏，块公式显示加载占位，金额不受影响', () => {
+    expect(holdIncompleteMath('行内 $e^{i')).toBe('行内 ');
+    expect(holdIncompleteMath('行内 \\(x_')).toBe('行内 ');
     for (const s of ['价格 $5', '`$$` 代码', '$$\nx\n$$']) expect(holdIncompleteMath(s)).toBe(s);
+    const { container } = render(<Markdown streaming>{'前文\n\n$$\n\\int_{'}</Markdown>);
+    expect(screen.getByRole('status', { name: '公式加载中' })).toBeInTheDocument();
+    expect(container.textContent).toBe('前文');
   });
   it('脚注定义到达时，已渲染的图片不重新挂载', () => {
     const head = '脚注[^a]\n\n![图](https://example.com/a.png)\n\n结尾';

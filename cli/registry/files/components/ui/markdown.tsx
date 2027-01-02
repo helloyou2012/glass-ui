@@ -1,4 +1,4 @@
-import { Download } from 'lucide-react';
+import { Download, Loader2 } from 'lucide-react';
 import {
   createContext,
   Fragment,
@@ -16,7 +16,7 @@ import remarkCjkFriendly from 'remark-cjk-friendly';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import { cn } from '../../lib/cn';
-import { extractFootnotes, holdIncompleteMath } from '../../lib/markdown-prepare';
+import { extractFootnotes, holdIncompleteMath, PENDING_MATH } from '../../lib/markdown-prepare';
 import { completeMarkdown, linkDefinitions, splitBlocks } from '../../lib/markdown-stream';
 import { download, normalizeMath } from '../../lib/markdown-utils';
 import { CodeBlock } from './code-block';
@@ -100,7 +100,18 @@ const scrollToAnchor = (from: Element, href: string) =>
     ?.scrollIntoView({ block: 'center' });
 
 const components: Options['components'] = {
-  img: ({ node: _, ...p }) => <MarkdownImage {...p} />,
+  img: ({ node: _, ...p }) =>
+    p.src === PENDING_MATH ? (
+      <span
+        role="status"
+        aria-label="公式加载中"
+        className="flex h-14 animate-pulse items-center justify-center rounded-lg bg-fill"
+      >
+        <Loader2 aria-hidden className="size-4 animate-spin text-muted" />
+      </span>
+    ) : (
+      <MarkdownImage {...p} />
+    ),
   a: ({ node: _, href = '', ...p }) =>
     href === 'streamdown:incomplete-link' ? (
       // 地址还没收完：先按链接样式显示文字，不可点击
