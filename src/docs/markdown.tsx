@@ -6,7 +6,16 @@ import image from './markdown-sample.svg?url&no-inline';
 
 const sample = raw.replace('__IMAGE__', image);
 
+// 每 60ms 追加的字符数
+const speeds = [
+  { value: '2', label: '慢' },
+  { value: '5', label: '正常' },
+  { value: '15', label: '快' },
+  { value: '50', label: '极快' },
+];
+
 function Demo() {
+  const [speed, setSpeed] = useState('5');
   const [view, setView] = useState('preview');
   // null 表示未在播放
   const [length, setLength] = useState<number | null>(null);
@@ -14,9 +23,9 @@ function Demo() {
 
   useEffect(() => {
     if (!streaming) return;
-    const timer = setInterval(() => setLength((n) => (n === null ? n : n + 12)), 40);
+    const timer = setInterval(() => setLength((n) => (n === null ? n : n + Number(speed))), 60);
     return () => clearInterval(timer);
-  }, [streaming]);
+  }, [streaming, speed]);
   return (
     <div className="w-full max-w-2xl space-y-3 text-sm">
       <Segmented
@@ -40,6 +49,11 @@ function Demo() {
       >
         {streaming ? '停止' : '模拟流式输出'}
       </Button>
+      <div className="flex items-center gap-2 text-xs text-muted">
+        输出速度
+        <Segmented size="sm" aria-label="输出速度" value={speed} onValueChange={setSpeed} options={speeds} />
+        {length !== null && <span>{Math.min(100, Math.round((length / sample.length) * 100))}%</span>}
+      </div>
       {view === 'preview' ? (
         <Markdown key={length === null ? 'static' : 'stream'} streaming={streaming}>
           {length === null ? sample : sample.slice(0, length)}

@@ -59,8 +59,21 @@ const glassTheme: ThemeRegistration = {
   ],
 };
 
-const LANGS = ['tsx', 'json', 'bash', 'python'] as const;
+const LANGS = ['tsx', 'typescript', 'json', 'bash', 'python'] as const;
 export type HighlightLang = (typeof LANGS)[number];
+
+/** Markdown 围栏里常见的写法 */
+const ALIASES: Record<string, HighlightLang> = {
+  ts: 'typescript',
+  js: 'tsx',
+  javascript: 'tsx',
+  jsx: 'tsx',
+  sh: 'bash',
+  shell: 'bash',
+  zsh: 'bash',
+  py: 'python',
+  jsonc: 'json',
+};
 
 let highlighter: Promise<HighlighterCore> | null = null;
 
@@ -70,13 +83,14 @@ function loadHighlighter() {
     import('shiki/core'),
     import('shiki/engine/javascript'),
     import('shiki/langs/tsx.mjs'),
+    import('shiki/langs/typescript.mjs'),
     import('shiki/langs/json.mjs'),
     import('shiki/langs/bash.mjs'),
     import('shiki/langs/python.mjs'),
-  ]).then(([{ createHighlighterCore }, { createJavaScriptRegexEngine }, tsx, json, bash, python]) =>
+  ]).then(([{ createHighlighterCore }, { createJavaScriptRegexEngine }, tsx, ts, json, bash, python]) =>
     createHighlighterCore({
       themes: [glassTheme],
-      langs: [tsx.default, json.default, bash.default, python.default],
+      langs: [tsx.default, ts.default, json.default, bash.default, python.default],
       engine: createJavaScriptRegexEngine(),
     }),
   );
@@ -115,13 +129,18 @@ export async function highlightCode(
   lang = 'tsx',
   prev?: Highlighted | null,
 ): Promise<Highlighted | null> {
-  if (!LANGS.includes(lang as HighlightLang)) return null;
+  const grammar = ALIASES[lang.toLowerCase()] ?? lang.toLowerCase();
+  if (!LANGS.includes(grammar as HighlightLang)) return null;
   const h = await loadHighlighter();
   const reuse = prev && prev.lang === lang && prev.done.lines > 0 && code.startsWith(prev.done.code) ? prev : null;
   let { code: doneCode, lines, state } = reuse?.done ?? { code: '', lines: 0, state: undefined as GrammarState };
   let tokens = reuse ? reuse.tokens.slice(0, lines) : [];
   const run = (text: string) =>
-    h.codeToTokens(text, { lang, theme: THEME_NAME, ...(state ? { grammarState: state } : {}) });
+    h.codeToTokens(text, {
+      lang: grammar as HighlightLang,
+      theme: THEME_NAME,
+      ...(state ? { grammarState: state } : {}),
+    });
 
   const end = code.lastIndexOf('\n') + 1;
   if (end > doneCode.length) {

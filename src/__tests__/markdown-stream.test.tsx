@@ -48,4 +48,12 @@ describe('流式 Markdown', () => {
     expect(container.querySelector('p')).toBe(first);
     expect(screen.getByRole('button', { name: '下载图表' })).toBeInTheDocument();
   });
+
+  it('ts、js、py 等别名也能高亮', async () => {
+    for (const lang of ['ts', 'typescript', 'js', 'py', 'sh']) {
+      const result = await highlightCode('const a = "x"', lang);
+      expect(result?.tokens[0].length).toBeGreaterThan(0);
+    }
+    expect(await highlightCode('x', 'unknown')).toBeNull();
+  });
 });
