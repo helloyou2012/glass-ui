@@ -516,6 +516,14 @@
         "lib/markdown-commands.ts"
       ]
     },
+    "markdown-image": {
+      "file": "components/ui/markdown-image.tsx",
+      "npm": [],
+      "components": [],
+      "lib": [
+        "lib/cn.ts"
+      ]
+    },
     "markdown-table": {
       "file": "components/ui/markdown-table.tsx",
       "npm": [
@@ -544,12 +552,14 @@
         "copy-button",
         "markdown-block",
         "markdown-cell",
+        "markdown-image",
         "markdown-table",
         "mermaid",
         "tooltip"
       ],
       "lib": [
         "lib/cn.ts",
+        "lib/markdown-prepare.ts",
         "lib/markdown-stream.ts",
         "lib/markdown-utils.ts"
       ]
@@ -1089,6 +1099,10 @@
       "npm": [
         "@codemirror/state"
       ],
+      "lib": []
+    },
+    "lib/markdown-prepare.ts": {
+      "npm": [],
       "lib": []
     },
     "lib/markdown-stream.ts": {

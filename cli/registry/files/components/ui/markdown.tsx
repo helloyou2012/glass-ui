@@ -6,6 +6,7 @@ import {
   memo,
   type ReactNode,
   useContext,
+  useDeferredValue,
   useEffect,
   useRef,
   useState,
@@ -15,12 +16,14 @@ import remarkCjkFriendly from 'remark-cjk-friendly';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import { cn } from '../../lib/cn';
+import { extractFootnotes, holdIncompleteMath } from '../../lib/markdown-prepare';
 import { completeMarkdown, linkDefinitions, splitBlocks } from '../../lib/markdown-stream';
 import { download, normalizeMath } from '../../lib/markdown-utils';
 import { CodeBlock } from './code-block';
 import { CopyButton } from './copy-button';
 import { BlockAction, BlockPending, MarkdownBlock } from './markdown-block';
 import { MarkdownCell } from './markdown-cell';
+import { MarkdownImage } from './markdown-image';
 import { MarkdownTable } from './markdown-table';
 import { Mermaid } from './mermaid';
 import { Tooltip } from './tooltip';
@@ -90,21 +93,30 @@ function Fence({ lang, code, end }: { lang: string; code: string; end: number })
   );
 }
 
+const scrollToAnchor = (from: Element, href: string) =>
+  from
+    .closest('.gl-prose')
+    ?.querySelector(`[id="${href.slice(1)}"]`)
+    ?.scrollIntoView({ block: 'center' });
+
 const components: Options['components'] = {
-  img: ({ node: _, src, alt, ...p }) =>
-    src === 'streamdown:incomplete-image' ? (
-      <span
-        role="img"
-        aria-label="图片加载中"
-        className="block h-32 w-full max-w-sm animate-pulse rounded-lg bg-fill"
-      />
-    ) : (
-      <img {...p} src={src} alt={alt ?? ''} />
-    ),
+  img: ({ node: _, ...p }) => <MarkdownImage {...p} />,
   a: ({ node: _, href = '', ...p }) =>
     href === 'streamdown:incomplete-link' ? (
       // 地址还没收完：先按链接样式显示文字，不可点击
       <span className="text-primary underline decoration-dotted">{p.children}</span>
+    ) : href.startsWith('#fn-') ? (
+      <sup>
+        <a
+          href={href}
+          onClick={(e) => {
+            e.preventDefault();
+            scrollToAnchor(e.currentTarget, href);
+          }}
+        >
+          {p.children}
+        </a>
+      </sup>
     ) : href.startsWith('#') ? (
       // 页内锚点（脚注）只滚动，不改地址栏，避免打乱宿主应用的路由
       <a
@@ -112,10 +124,7 @@ const components: Options['components'] = {
         href={href}
         onClick={(e) => {
           e.preventDefault();
-          e.currentTarget
-            .closest('.gl-prose')
-            ?.querySelector(`[id="${href.slice(1)}"]`)
-            ?.scrollIntoView({ block: 'center' });
+          scrollToAnchor(e.currentTarget, href);
         }}
       />
     ) : (
@@ -167,8 +176,11 @@ export interface MarkdownProps {
 
 /** Markdown 渲染：GFM、代码高亮、公式、Mermaid、表格导出。不解析原始 HTML，可直接用于用户输入与模型输出 */
 export function Markdown({ children, className, streaming = false }: MarkdownProps) {
-  const source = normalizeMath(children);
-  const katex = useKatex(source.includes('$'));
+  // 流式更新很密时让渲染可被打断，避免阻塞输入和滚动
+  const deferred = useDeferredValue(children);
+  const raw = streaming ? holdIncompleteMath(deferred) : children;
+  const { body: source, notes } = extractFootnotes(normalizeMath(raw));
+  const katex = useKatex(children.includes('$') || children.includes('\\(') || children.includes('\\['));
   // 流式结束后仍按块渲染，避免整体重挂载导致图表重画、收起状态丢失
   const chunked = useRef(streaming);
   if (streaming) chunked.current = true;
@@ -196,6 +208,17 @@ export function Markdown({ children, className, streaming = false }: MarkdownPro
           </div>
         );
       })}
+      {notes.length > 0 && (
+        <section aria-label="脚注" className="footnotes">
+          <ol>
+            {notes.map((note) => (
+              <li key={note.n} id={`fn-${note.n}`} value={note.n}>
+                <Chunk text={note.text} katex={katex} />
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </div>
   );
 }

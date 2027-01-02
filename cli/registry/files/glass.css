@@ -741,11 +741,10 @@ html[data-theme='slate'][data-glass='off'] {
 .gl-prose.gl-streaming > .gl-chunk:last-child > :last-child::after {
   content: '';
   display: inline-block;
-  width: 0.45em;
-  height: 1em;
-  margin-left: 0.15em;
+  width: 1.5px;
+  height: 1.1em;
+  margin-left: 2px;
   vertical-align: text-bottom;
-  border-radius: 2px;
   background: var(--primary);
   animation: gl-caret 1s steps(2, start) infinite;
 }

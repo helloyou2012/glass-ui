@@ -45,6 +45,7 @@ export * from './markdown';
 export * from './markdown-block';
 export * from './markdown-cell';
 export * from './markdown-editor';
+export * from './markdown-image';
 export * from './markdown-table';
 export * from './menu';
 export * from './menubar';

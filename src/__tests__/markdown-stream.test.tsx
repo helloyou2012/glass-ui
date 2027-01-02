@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Markdown } from '../components/ui/markdown';
 import { highlightCode } from '../lib/highlight';
+import { holdIncompleteMath } from '../lib/markdown-prepare';
 import { completeMarkdown, splitBlocks } from '../lib/markdown-stream';
 
 describe('流式 Markdown', () => {
@@ -71,5 +72,21 @@ describe('已完成内容在流式中保持不变', () => {
   it('脚注定义到达、退回整段解析时也一样', () => {
     render(<Markdown streaming>{`${first}[^a]: 说明\n\n${open}`}</Markdown>);
     expect(screen.getAllByRole('button', { name: '下载图表' })).toHaveLength(1);
+  });
+});
+
+describe('流式稳定性', () => {
+  it('未写完的公式收起为占位，金额不受影响', () => {
+    for (const s of ['$$\n\\int_{', '行内 $e^{i', '行内 \\(x_']) expect(holdIncompleteMath(s)).toContain('公式生成中');
+    for (const s of ['价格 $5', '`$$` 代码', '$$\nx\n$$']) expect(holdIncompleteMath(s)).toBe(s);
+  });
+  it('脚注定义到达时，已渲染的图片不重新挂载', () => {
+    const head = '脚注[^a]\n\n![图](https://example.com/a.png)\n\n结尾';
+    const { container, rerender } = render(<Markdown streaming>{head}</Markdown>);
+    const img = container.querySelector('img');
+    rerender(<Markdown streaming>{`${head}\n\n[^a]: 说明文字`}</Markdown>);
+    rerender(<Markdown>{`${head}\n\n[^a]: 说明文字`}</Markdown>);
+    expect(container.querySelector('img')).toBe(img);
+    expect(screen.getByRole('region', { name: '脚注' })).toHaveTextContent('说明文字');
   });
 });

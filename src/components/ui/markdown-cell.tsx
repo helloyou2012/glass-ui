@@ -13,14 +13,14 @@ export function MarkdownCell({ children }: { children?: ReactNode }) {
     return next;
   };
 
+  // 观察开始时会回调一次；字体加载、公式渲染、块展开改变宽度时也会回调，无需每次渲染都量
   useEffect(() => {
-    measure();
-    if (!ref.current || typeof ResizeObserver === 'undefined') return;
-    // 字体加载、公式渲染、块展开都会改变宽度
-    const observer = new ResizeObserver(() => measure());
-    observer.observe(ref.current);
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => setTruncated(el.scrollWidth > el.clientWidth));
+    observer.observe(el);
     return () => observer.disconnect();
-  });
+  }, []);
 
   return (
     // 只有被截断的单元格才弹出详情
