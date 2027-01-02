@@ -1,64 +1,39 @@
-const FENCE = /^ {0,3}(`{3,}|~{3,})/;
-const LIST_ITEM = /^ {0,3}([-*+]|\d+[.)])\s/;
+import { Lexer } from 'marked';
+import remend from 'remend';
+
+/** 末尾代码围栏是否还没闭合 */
+export function hasOpenFence(block: string) {
+  let fence = '';
+  for (const line of block.split('\n')) {
+    const mark = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (!fence) fence = mark ?? '';
+    else if (mark?.startsWith(fence) && line.trim() === mark) fence = '';
+  }
+  return !!fence;
+}
+
+const dollars = (text: string) => text.split('$$').length - 1;
 
 /**
- * 按顶层块切分，已完结的块可以缓存渲染结果。
+ * 用 marked 词法分析切出顶层块，已完结的块可以缓存渲染结果。
  * 脚注与引用式链接跨块生效，出现时不切分。
  */
 export function splitBlocks(source: string): string[] {
-  if (/^ {0,3}\[[^\]]+\]:/m.test(source)) return [source];
+  if (/\[\^[^\]\s]+\]|^ {0,3}\[[^\]]+\]:/m.test(source)) return [source];
   const blocks: string[] = [];
-  let buffer: string[] = [];
-  let fence = '';
-  let math = false;
-  let blank = false;
-  for (const line of source.split('\n')) {
-    // 空行之后的新内容开启新块；列表项和缩进行属于上一块
-    if (
-      blank &&
-      line.trim() &&
-      !fence &&
-      !math &&
-      !/^\s/.test(line) &&
-      !(LIST_ITEM.test(line) && buffer.some((l) => LIST_ITEM.test(l)))
-    ) {
-      blocks.push(buffer.join('\n'));
-      buffer = [];
-    }
-    const mark = FENCE.exec(line)?.[1];
-    if (fence) {
-      if (mark?.startsWith(fence) && line.trim() === mark) fence = '';
-    } else if (mark) fence = mark;
-    else if (line.trim() === '$$') math = !math;
-    blank = !line.trim();
-    buffer.push(line);
+  for (const token of Lexer.lex(source, { gfm: true })) {
+    const last = blocks.length - 1;
+    const prev = blocks[last];
+    // 空白归到上一块；被空行拆开的 $$ 公式并回一起（代码块里的 $$ 不计）
+    const openMath = !!prev && !/^ {0,3}(`{3}|~{3})/.test(prev) && dollars(prev) % 2 === 1;
+    if (prev !== undefined && (token.type === 'space' || openMath)) blocks[last] = prev + token.raw;
+    else blocks.push(token.raw);
   }
-  if (buffer.length) blocks.push(buffer.join('\n'));
   return blocks;
 }
 
-/** 补全末尾块里尚未闭合的语法，避免版面在两帧之间跳变 */
+/** 补全末尾块里尚未闭合的语法；未闭合的代码块保持原样，解析器本身能处理 */
 export function completeMarkdown(block: string): { text: string; openFence: boolean } {
-  let fence = '';
-  let math = false;
-  for (const line of block.split('\n')) {
-    const mark = FENCE.exec(line)?.[1];
-    if (fence) {
-      if (mark?.startsWith(fence) && line.trim() === mark) fence = '';
-    } else if (mark) fence = mark;
-    else if (line.trim() === '$$') math = !math;
-  }
-  if (fence) return { text: `${block}\n${fence}`, openFence: true };
-  if (math) return { text: `${block}\n$$`, openFence: false };
-
-  let text = block
-    // 刚打出的标记还没有内容，先不显示
-    .replace(/(\*\*|~~|`)$/, (m, mark: string) => (block.split(mark).length % 2 === 0 ? '' : m))
-    // 链接地址未收完时只显示文字，图片整个隐藏
-    .replace(/!\[[^\]]*(\](\([^)]*)?)?$/, '')
-    .replace(/\[([^\]]*)\]\([^)]*$/, '$1');
-  const count = (token: string) => text.replace(/`[^`\n]*`/g, '').split(token).length - 1;
-  if (text.split('`').length % 2 === 0) text += '`';
-  for (const token of ['**', '~~']) if (count(token) % 2) text += token;
-  return { text, openFence: false };
+  const openFence = hasOpenFence(block);
+  return { text: openFence ? block : remend(block), openFence };
 }

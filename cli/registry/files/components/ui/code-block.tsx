@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
-import type { ThemedToken } from 'shiki/core';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
-import { highlightCode, tokenStyle } from '../../lib/highlight';
+import { type Highlighted, highlightCode, tokenStyle } from '../../lib/highlight';
 import { CopyButton } from './copy-button';
 
 export interface CodeBlockProps {
@@ -15,14 +14,16 @@ export interface CodeBlockProps {
 
 /** 带语法高亮的代码块（shiki），右上角可一键复制；高亮器就绪前先显示纯文本 */
 export function CodeBlock({ code, lang = 'text', copyable = true, className }: CodeBlockProps) {
-  const [result, setResult] = useState<{ code: string; lang: string; tokens: ThemedToken[][] } | null>(null);
+  const [result, setResult] = useState<Highlighted | null>(null);
+  const last = useRef<Highlighted | null>(null);
 
   useEffect(() => {
     let alive = true;
-    highlightCode(code, lang)
-      .then((tokens) => {
+    highlightCode(code, lang, last.current)
+      .then((next) => {
         if (!alive) return;
-        setResult(tokens ? { code, lang, tokens } : null);
+        last.current = next;
+        setResult(next);
       })
       .catch(() => {});
     return () => {
@@ -31,8 +32,9 @@ export function CodeBlock({ code, lang = 'text', copyable = true, className }: C
   }, [code, lang]);
 
   // 流式追加时先沿用已着色的部分，新增内容按纯文本接在后面
-  const tokens = result && result.lang === lang && code.startsWith(result.code) ? result.tokens : null;
-  const rest = tokens && result ? code.slice(result.code.length) : '';
+  const reuse = result && result.lang === lang && code.startsWith(result.code) ? result : null;
+  const tokens = reuse?.tokens;
+  const rest = reuse ? code.slice(reuse.code.length) : '';
 
   return (
     <div className={cn('relative', className)}>

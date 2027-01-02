@@ -1,19 +1,41 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Markdown } from '../components/ui/markdown';
+import { highlightCode } from '../lib/highlight';
 import { completeMarkdown, splitBlocks } from '../lib/markdown-stream';
 
 describe('流式 Markdown', () => {
-  it('分块时保持代码块与列表完整', () => {
-    expect(splitBlocks('# a\n\n```\nx\n\ny\n```\n\n1. a\n\n2. b\n\n尾')).toHaveLength(4);
+  it('分块时保持代码块、列表和公式完整', () => {
+    const source = '# a\n\n```\nx\n\ny\n```\n\n1. a\n\n2. b\n\n$$\nx\n\ny\n$$\n\n尾';
+    const blocks = splitBlocks(source);
+    expect(blocks.join('')).toBe(source);
+    expect(blocks).toHaveLength(5);
     expect(splitBlocks('脚注[^1]\n\n[^1]: x')).toHaveLength(1);
   });
-  it('补全未闭合语法', () => {
-    expect(completeMarkdown('```ts\nconst a')).toEqual({ text: '```ts\nconst a\n```', openFence: true });
+  it('remend 补全未闭合语法', () => {
+    expect(completeMarkdown('```ts\nconst a')).toEqual({ text: '```ts\nconst a', openFence: true });
     expect(completeMarkdown('这是 **粗').text).toBe('这是 **粗**');
-    expect(completeMarkdown('看 [文档](https://a').text).toBe('看 文档');
-    expect(completeMarkdown('a **').text).toBe('a ');
-    expect(completeMarkdown('运行 `npm').text).toBe('运行 `npm`');
+    expect(completeMarkdown('看 [文档](https://a').text).toBe('看 [文档](streamdown:incomplete-link)');
+  });
+  it('链接与图片占位，生成中禁用操作', () => {
+    const { rerender } = render(<Markdown streaming>{'![图](https://x'}</Markdown>);
+    expect(screen.getByRole('img', { name: '图片加载中' })).toBeInTheDocument();
+    rerender(<Markdown streaming>{'```ts\nconst a'}</Markdown>);
+    expect(screen.getByRole('button', { name: '下载代码' })).toBeDisabled();
+    rerender(<Markdown>{'```ts\nconst a\n```'}</Markdown>);
+    expect(screen.getByRole('button', { name: '下载代码' })).toBeEnabled();
+  });
+  it('中文标点旁的加粗能正确解析', () => {
+    const { container } = render(<Markdown>{'**注意。**后文'}</Markdown>);
+    expect(container.querySelector('strong')?.textContent).toBe('注意。');
+  });
+  it('增量高亮与整段高亮结果一致', async () => {
+    const code = '/* 注释\n跨行 */\nconst a = `x\ny`;\nconsole.log(a)';
+    let step = await highlightCode(code.slice(0, 6), 'tsx');
+    for (let n = 12; n < code.length + 6; n += 6) step = await highlightCode(code.slice(0, n), 'tsx', step);
+    const full = await highlightCode(code, 'tsx');
+    const flat = (r: typeof full) => r?.tokens.map((l) => l.map((t) => `${t.content}|${t.color}`));
+    expect(flat(step)).toEqual(flat(full));
   });
   it('未闭合的图表显示源码，结束后不再有光标', () => {
     const { container, rerender } = render(<Markdown streaming>{'说明\n\n```mermaid\ngraph TD; A-->B'}</Markdown>);

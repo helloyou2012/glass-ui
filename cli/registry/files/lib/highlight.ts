@@ -99,10 +99,39 @@ export function tokenStyle(t: ThemedToken): CSSProperties | undefined {
   return Object.keys(style).length ? style : undefined;
 }
 
-/** 高亮代码并返回逐行 token；不支持的语言返回 null（由调用方显示纯文本） */
-export async function highlightCode(code: string, lang = 'tsx'): Promise<ThemedToken[][] | null> {
+type GrammarState = ReturnType<HighlighterCore['codeToTokens']>['grammarState'];
+
+export interface Highlighted {
+  code: string;
+  lang: string;
+  tokens: ThemedToken[][];
+  /** 已完整接收的行及其语法状态，追加内容时从这里接着算 */
+  done: { code: string; lines: number; state: GrammarState };
+}
+
+/** 高亮代码；传入上一次结果时只计算新增的行。不支持的语言返回 null */
+export async function highlightCode(
+  code: string,
+  lang = 'tsx',
+  prev?: Highlighted | null,
+): Promise<Highlighted | null> {
   if (!LANGS.includes(lang as HighlightLang)) return null;
   const h = await loadHighlighter();
-  const { tokens } = h.codeToTokens(code, { lang, theme: THEME_NAME });
-  return tokens;
+  const reuse = prev && prev.lang === lang && prev.done.lines > 0 && code.startsWith(prev.done.code) ? prev : null;
+  let { code: doneCode, lines, state } = reuse?.done ?? { code: '', lines: 0, state: undefined as GrammarState };
+  let tokens = reuse ? reuse.tokens.slice(0, lines) : [];
+  const run = (text: string) =>
+    h.codeToTokens(text, { lang, theme: THEME_NAME, ...(state ? { grammarState: state } : {}) });
+
+  const end = code.lastIndexOf('\n') + 1;
+  if (end > doneCode.length) {
+    const result = run(code.slice(doneCode.length, end - 1));
+    tokens = tokens.concat(result.tokens);
+    state = result.grammarState;
+    doneCode = code.slice(0, end);
+    lines = tokens.length;
+  }
+  // 最后一行可能还会追加，单独计算且不缓存
+  tokens = tokens.concat(run(code.slice(end)).tokens);
+  return { code, lang, tokens, done: { code: doneCode, lines, state } };
 }

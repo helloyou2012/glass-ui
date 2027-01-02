@@ -1,8 +1,11 @@
 import { ChevronDown } from 'lucide-react';
-import { type ComponentProps, type ReactElement, type ReactNode, useId, useState } from 'react';
+import { type ComponentProps, createContext, type ReactElement, type ReactNode, useId, useState } from 'react';
 import { cn } from '../../lib/cn';
 import { Button } from './button';
 import { Tooltip } from './tooltip';
+
+/** 所在内容还在生成中：复制、下载等操作暂时禁用 */
+export const BlockPending = createContext(false);
 
 /** header 里的纯图标操作按钮，带 tooltip */
 export function BlockAction({ label, ...p }: ComponentProps<typeof Button> & { label: string; icon: ReactElement }) {

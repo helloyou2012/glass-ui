@@ -1,3 +1,4 @@
+import { Download } from 'lucide-react';
 import {
   createContext,
   Fragment,
@@ -9,15 +10,16 @@ import {
   useRef,
   useState,
 } from 'react';
-import ReactMarkdown, { type Options } from 'react-markdown';
+import ReactMarkdown, { defaultUrlTransform, type Options } from 'react-markdown';
+import remarkCjkFriendly from 'remark-cjk-friendly';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import { cn } from '../../lib/cn';
 import { completeMarkdown, splitBlocks } from '../../lib/markdown-stream';
-import { normalizeMath } from '../../lib/markdown-utils';
+import { download, normalizeMath } from '../../lib/markdown-utils';
 import { CodeBlock } from './code-block';
 import { CopyButton } from './copy-button';
-import { MarkdownBlock } from './markdown-block';
+import { BlockAction, BlockPending, MarkdownBlock } from './markdown-block';
 import { MarkdownCell } from './markdown-cell';
 import { MarkdownTable } from './markdown-table';
 import { Mermaid } from './mermaid';
@@ -52,16 +54,34 @@ const textOf = (node: ReactNode): string =>
 /** 代码围栏尚未闭合：图表先按源码显示 */
 const Pending = createContext(false);
 
+const extensions: Record<string, string> = {
+  typescript: 'ts',
+  javascript: 'js',
+  python: 'py',
+  bash: 'sh',
+  markdown: 'md',
+  text: 'txt',
+};
+
 function Fence({ lang, code }: { lang: string; code: string }) {
   const pending = useContext(Pending);
+  const busy = useContext(BlockPending);
   if (lang === 'mermaid' && !pending) return <Mermaid code={code} />;
   return (
     <MarkdownBlock
       title={lang}
       actions={
-        <Tooltip content="复制代码">
-          <CopyButton value={code} label="复制代码" />
-        </Tooltip>
+        <>
+          <Tooltip content="复制代码">
+            <CopyButton value={code} label="复制代码" disabled={busy} />
+          </Tooltip>
+          <BlockAction
+            label="下载代码"
+            disabled={busy}
+            icon={<Download className="size-3.5" />}
+            onClick={() => download(`code.${extensions[lang] ?? lang}`, new Blob([code], { type: 'text/plain' }))}
+          />
+        </>
       }
     >
       <CodeBlock code={code} lang={lang} copyable={false} />
@@ -70,8 +90,21 @@ function Fence({ lang, code }: { lang: string; code: string }) {
 }
 
 const components: Options['components'] = {
+  img: ({ node: _, src, alt, ...p }) =>
+    src === 'streamdown:incomplete-image' ? (
+      <span
+        role="img"
+        aria-label="图片加载中"
+        className="block h-32 w-full max-w-sm animate-pulse rounded-lg bg-fill"
+      />
+    ) : (
+      <img {...p} src={src} alt={alt ?? ''} />
+    ),
   a: ({ node: _, href = '', ...p }) =>
-    href.startsWith('#') ? (
+    href === 'streamdown:incomplete-link' ? (
+      // 地址还没收完：先按链接样式显示文字，不可点击
+      <span className="text-primary underline decoration-dotted">{p.children}</span>
+    ) : href.startsWith('#') ? (
       // 页内锚点（脚注）只滚动，不改地址栏，避免打乱宿主应用的路由
       <a
         {...p}
@@ -106,10 +139,19 @@ const components: Options['components'] = {
   },
 };
 
+const remarkPlugins: Options['remarkPlugins'] = [remarkGfm, remarkMath, remarkCjkFriendly];
+/** 默认会清掉未知协议，这里只额外放行流式占位地址 */
+const urlTransform = (url: string) => (url.startsWith('streamdown:incomplete-') ? url : defaultUrlTransform(url));
+
 /** 单个块；内容不变时跳过解析 */
 const Chunk = memo(function Chunk({ text, katex }: { text: string; katex: Plugins }) {
   return (
-    <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={katex} components={components}>
+    <ReactMarkdown
+      remarkPlugins={remarkPlugins}
+      rehypePlugins={katex}
+      components={components}
+      urlTransform={urlTransform}
+    >
       {text}
     </ReactMarkdown>
   );
@@ -135,9 +177,11 @@ export function Markdown({ children, className, streaming = false }: MarkdownPro
       {blocks.map((block, i) => {
         const tail = streaming && i === blocks.length - 1 ? completeMarkdown(block) : null;
         const content = (
-          <Pending value={!!tail?.openFence}>
-            <Chunk text={tail?.text ?? block} katex={katex} />
-          </Pending>
+          <BlockPending value={!!tail}>
+            <Pending value={!!tail?.openFence}>
+              <Chunk text={tail?.text ?? block} katex={katex} />
+            </Pending>
+          </BlockPending>
         );
         // 非流式时不加包装元素，保持原有排版选择器生效
         if (!chunked.current) return <Fragment key="all">{content}</Fragment>;

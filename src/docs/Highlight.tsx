@@ -10,8 +10,8 @@ export function Highlight({ code, lang = 'tsx', className }: { code: string; lan
   useEffect(() => {
     let alive = true;
     highlightCode(code, lang)
-      .then((tokens) => {
-        if (alive && tokens) setResult({ code, tokens });
+      .then((result) => {
+        if (alive && result) setResult({ code, tokens: result.tokens });
       })
       .catch(() => {});
     return () => {
