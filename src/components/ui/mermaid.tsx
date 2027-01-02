@@ -1,10 +1,11 @@
-import { Code, FileCode, Image } from 'lucide-react';
+import { Code, Download, FileCode, Image } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { download } from '../../lib/markdown-utils';
 import { useTheme } from '../../lib/theme';
 import { CodeBlock } from './code-block';
 import { CopyButton } from './copy-button';
 import { BlockAction, MarkdownBlock } from './markdown-block';
+import { Menu } from './menu';
 import { Tooltip } from './tooltip';
 
 /** SVG 转 2 倍清晰度的 PNG */
@@ -86,17 +87,18 @@ export function Mermaid({ code }: { code: string }) {
           <Tooltip content="复制图表源码">
             <CopyButton value={code} label="复制图表源码" />
           </Tooltip>
-          <BlockAction
-            label="下载 SVG"
-            disabled={!svg || failed}
-            icon={<FileCode className="size-3.5" />}
-            onClick={() => download('diagram.svg', new Blob([svg], { type: 'image/svg+xml' }))}
-          />
-          <BlockAction
-            label="下载 PNG"
-            disabled={!svg || failed}
-            icon={<Image className="size-3.5" />}
-            onClick={() => void png()}
+          <Menu
+            trigger={
+              <BlockAction label="下载图表" disabled={!svg || failed} icon={<Download className="size-3.5" />} />
+            }
+            items={[
+              {
+                label: '下载 SVG',
+                icon: <FileCode />,
+                onSelect: () => download('diagram.svg', new Blob([svg], { type: 'image/svg+xml' })),
+              },
+              { label: '下载 PNG', icon: <Image />, onSelect: () => void png() },
+            ]}
           />
         </>
       }

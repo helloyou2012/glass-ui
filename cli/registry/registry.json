@@ -587,6 +587,7 @@
         "code-block",
         "copy-button",
         "markdown-block",
+        "menu",
         "tooltip"
       ],
       "lib": [

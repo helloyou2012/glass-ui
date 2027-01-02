@@ -39,13 +39,13 @@ describe('流式 Markdown', () => {
   });
   it('未闭合的图表显示源码，结束后不再有光标', () => {
     const { container, rerender } = render(<Markdown streaming>{'说明\n\n```mermaid\ngraph TD; A-->B'}</Markdown>);
-    expect(screen.queryByRole('button', { name: '下载 PNG' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '下载图表' })).toBeNull();
     expect(screen.getByRole('button', { name: '复制代码' })).toBeInTheDocument();
     const first = container.querySelector('p');
     rerender(<Markdown>{'说明\n\n```mermaid\ngraph TD; A-->B\n```'}</Markdown>);
     expect(container.querySelector('.gl-streaming')).toBeNull();
     // 已完结的块没有重新挂载
     expect(container.querySelector('p')).toBe(first);
-    expect(screen.getByRole('button', { name: '下载 PNG' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '下载图表' })).toBeInTheDocument();
   });
 });

@@ -31,7 +31,11 @@ describe('Markdown 富内容', () => {
     const { container } = render(<Markdown>{'$$\nE=mc^2\n$$\n\n```mermaid\ngraph TD; A-->B\n```'}</Markdown>);
     await waitFor(() => expect(container.querySelector('.katex')).not.toBeNull(), { timeout: 5000 });
     expect(await screen.findByRole('img', { name: 'mermaid 图表' }, { timeout: 5000 })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '下载 PNG' })).toBeEnabled();
+    const trigger = screen.getByRole('button', { name: '下载图表' });
+    expect(trigger).toBeEnabled();
+    await userEvent.click(trigger);
+    expect(await screen.findByRole('menuitem', { name: '下载 SVG' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: '下载 PNG' })).toBeInTheDocument();
   });
 
   it('块可收起，操作按钮悬停显示 tooltip', async () => {
