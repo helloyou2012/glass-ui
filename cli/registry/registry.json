@@ -518,8 +518,12 @@
     },
     "markdown-image": {
       "file": "components/ui/markdown-image.tsx",
-      "npm": [],
-      "components": [],
+      "npm": [
+        "lucide-react"
+      ],
+      "components": [
+        "image-preview"
+      ],
       "lib": [
         "lib/cn.ts"
       ]
@@ -559,6 +563,7 @@
       ],
       "lib": [
         "lib/cn.ts",
+        "lib/markdown-caret.ts",
         "lib/markdown-prepare.ts",
         "lib/markdown-stream.ts",
         "lib/markdown-utils.ts"
@@ -1092,6 +1097,10 @@
       "lib": []
     },
     "lib/is-icon-only.ts": {
+      "npm": [],
+      "lib": []
+    },
+    "lib/markdown-caret.ts": {
       "npm": [],
       "lib": []
     },

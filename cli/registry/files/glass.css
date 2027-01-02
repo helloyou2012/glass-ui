@@ -737,9 +737,7 @@ html[data-theme='slate'][data-glass='off'] {
 }
 
 /* 流式输出光标：内容为空时显示 TypingIndicator */
-.gl-prose.gl-streaming > :not(.gl-chunk):last-child::after,
-.gl-prose.gl-streaming > .gl-chunk:last-child > :last-child::after {
-  content: '';
+.gl-prose .gl-caret {
   display: inline-block;
   width: 1.5px;
   height: 1.1em;
@@ -754,8 +752,7 @@ html[data-theme='slate'][data-glass='off'] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gl-prose.gl-streaming > :not(.gl-chunk):last-child::after,
-  .gl-prose.gl-streaming > .gl-chunk:last-child > :last-child::after {
+  .gl-prose .gl-caret {
     animation: none;
   }
 }

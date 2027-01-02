@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Markdown } from '../components/ui/markdown';
 import { highlightCode } from '../lib/highlight';
@@ -92,5 +92,37 @@ describe('流式稳定性', () => {
     rerender(<Markdown>{`${head}\n\n[^a]: 说明文字`}</Markdown>);
     expect(container.querySelector('img')).toBe(img);
     expect(screen.getByRole('region', { name: '脚注' })).toHaveTextContent('说明文字');
+  });
+});
+
+describe('光标与图片', () => {
+  it('光标紧跟末尾内容', () => {
+    const cases: [string, string][] = [
+      ['段落', 'p'],
+      ['- a\n- 末项', 'li:last-child'],
+      ['> 引用', 'blockquote p'],
+      ['## 标题', 'h2'],
+      ['| a | b |\n|---|---|\n| 1 |', 'tbody td:first-child .gl-cell'],
+      ['```ts\nconst a', 'pre code'],
+    ];
+    for (const [source, selector] of cases) {
+      const { container, unmount } = render(<Markdown streaming>{source}</Markdown>);
+      expect(container.querySelectorAll('.gl-caret'), source).toHaveLength(1);
+      expect(container.querySelector(`${selector} .gl-caret`), source).not.toBeNull();
+      unmount();
+    }
+  });
+  it('加载后记住尺寸并可预览，失败可重试', () => {
+    const md = '![图](https://example.com/size.png)';
+    const first = render(<Markdown>{md}</Markdown>);
+    const img = first.container.querySelector('img') as HTMLImageElement;
+    Object.defineProperties(img, { naturalWidth: { value: 480 }, naturalHeight: { value: 140 } });
+    fireEvent.load(img);
+    first.unmount();
+    const { container } = render(<Markdown>{md}</Markdown>);
+    expect(container.querySelector('img')).toHaveAttribute('height', '140');
+    expect(screen.getByRole('button', { name: '预览图片：图' })).toBeInTheDocument();
+    fireEvent.error(container.querySelector('img') as HTMLImageElement);
+    expect(screen.getByRole('button', { name: '重试' })).toBeInTheDocument();
   });
 });

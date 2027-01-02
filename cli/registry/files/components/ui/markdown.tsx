@@ -16,6 +16,7 @@ import remarkCjkFriendly from 'remark-cjk-friendly';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import { cn } from '../../lib/cn';
+import { rehypeCaret } from '../../lib/markdown-caret';
 import { extractFootnotes, holdIncompleteMath, PENDING_MATH } from '../../lib/markdown-prepare';
 import { completeMarkdown, linkDefinitions, splitBlocks } from '../../lib/markdown-stream';
 import { download, normalizeMath } from '../../lib/markdown-utils';
@@ -23,7 +24,7 @@ import { CodeBlock } from './code-block';
 import { CopyButton } from './copy-button';
 import { BlockAction, BlockPending, MarkdownBlock } from './markdown-block';
 import { MarkdownCell } from './markdown-cell';
-import { MarkdownImage } from './markdown-image';
+import { InLink, MarkdownImage } from './markdown-image';
 import { MarkdownTable } from './markdown-table';
 import { Mermaid } from './mermaid';
 import { Tooltip } from './tooltip';
@@ -66,7 +67,7 @@ const extensions: Record<string, string> = {
   text: 'txt',
 };
 
-function Fence({ lang, code, end }: { lang: string; code: string; end: number }) {
+function Fence({ lang, code, end, caret }: { lang: string; code: string; end: number; caret: boolean }) {
   const openEnd = useContext(OpenEnd);
   const pending = openEnd !== null && end >= openEnd;
   const busy = useContext(BlockPending);
@@ -88,7 +89,7 @@ function Fence({ lang, code, end }: { lang: string; code: string; end: number })
         </>
       }
     >
-      <CodeBlock code={code} lang={lang} copyable={false} />
+      <CodeBlock code={code} lang={lang} copyable={false} caret={caret} />
     </MarkdownBlock>
   );
 }
@@ -139,7 +140,9 @@ const components: Options['components'] = {
         }}
       />
     ) : (
-      <a {...p} href={href} target="_blank" rel="noreferrer noopener" />
+      <a {...p} href={href} target="_blank" rel="noreferrer noopener">
+        <InLink value>{p.children}</InLink>
+      </a>
     ),
   table: ({ node: _, ...p }) => <MarkdownTable {...p} />,
   th: ({ node: _, children, ...p }) => (
@@ -153,10 +156,13 @@ const components: Options['components'] = {
     </td>
   ),
   pre: ({ node, children }) => {
-    if (!isValidElement<{ className?: string; children?: ReactNode }>(children)) return <pre>{children}</pre>;
+    if (!isValidElement<{ className?: string; children?: ReactNode; 'data-caret'?: boolean }>(children))
+      return <pre>{children}</pre>;
     const lang = /language-([\w+-]+)/.exec(children.props.className ?? '')?.[1] ?? 'text';
     const code = textOf(children.props.children).replace(/\n$/, '');
-    return <Fence lang={lang} code={code} end={node?.position?.end.offset ?? 0} />;
+    return (
+      <Fence lang={lang} code={code} end={node?.position?.end.offset ?? 0} caret={!!children.props['data-caret']} />
+    );
   },
 };
 
@@ -165,11 +171,12 @@ const remarkPlugins: Options['remarkPlugins'] = [remarkGfm, remarkMath, remarkCj
 const urlTransform = (url: string) => (url.startsWith('streamdown:incomplete-') ? url : defaultUrlTransform(url));
 
 /** 单个块；内容不变时跳过解析 */
-const Chunk = memo(function Chunk({ text, katex }: { text: string; katex: Plugins }) {
+const Chunk = memo(function Chunk({ text, katex, caret }: { text: string; katex: Plugins; caret?: boolean }) {
   return (
     <ReactMarkdown
       remarkPlugins={remarkPlugins}
-      rehypePlugins={katex}
+      // 光标插件排在公式之后，才能看到公式生成的结构
+      rehypePlugins={caret ? [...katex, rehypeCaret] : katex}
       components={components}
       urlTransform={urlTransform}
     >
@@ -206,7 +213,7 @@ export function Markdown({ children, className, streaming = false }: MarkdownPro
         const content = (
           <BlockPending value={!!tail}>
             <OpenEnd value={tail?.openFence ? text.trimEnd().length : null}>
-              <Chunk text={text} katex={katex} />
+              <Chunk text={text} katex={katex} caret={!!tail} />
             </OpenEnd>
           </BlockPending>
         );

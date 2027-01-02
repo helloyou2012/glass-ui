@@ -9,11 +9,13 @@ export interface CodeBlockProps {
   lang?: string;
   /** 右上角显示复制按钮，默认 true */
   copyable?: boolean;
+  /** 末尾显示流式光标 */
+  caret?: boolean;
   className?: string;
 }
 
 /** 带语法高亮的代码块（shiki），右上角可一键复制；高亮器就绪前先显示纯文本 */
-export function CodeBlock({ code, lang = 'text', copyable = true, className }: CodeBlockProps) {
+export function CodeBlock({ code, lang = 'text', copyable = true, caret = false, className }: CodeBlockProps) {
   const [result, setResult] = useState<Highlighted | null>(null);
   const last = useRef<Highlighted | null>(null);
 
@@ -63,6 +65,7 @@ export function CodeBlock({ code, lang = 'text', copyable = true, className }: C
               ))
             : code}
           {rest}
+          {caret && <span className="gl-caret" />}
         </code>
       </pre>
       {copyable && (
