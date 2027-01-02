@@ -802,6 +802,12 @@ html[data-theme='slate'][data-glass='off'] {
 .gl-prose del {
   color: var(--muted);
 }
+.gl-prose a.gl-backref {
+  display: inline-flex;
+  margin-left: 2px;
+  vertical-align: middle;
+  border-radius: 4px;
+}
 .gl-prose sup a {
   text-decoration: none;
   padding: 0 0.15em;

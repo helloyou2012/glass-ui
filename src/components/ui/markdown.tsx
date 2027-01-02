@@ -1,4 +1,4 @@
-import { Download, Loader2 } from 'lucide-react';
+import { CornerDownLeft, Download, Loader2 } from 'lucide-react';
 import {
   createContext,
   Fragment,
@@ -117,9 +117,23 @@ const components: Options['components'] = {
     href === 'streamdown:incomplete-link' ? (
       // 地址还没收完：先按链接样式显示文字，不可点击
       <span className="text-primary underline decoration-dotted">{p.children}</span>
+    ) : href.startsWith('#fnref-') ? (
+      <a
+        href={href}
+        aria-label={`返回正文引用 ${href.slice(7)}`}
+        title="返回正文"
+        className="gl-backref focus-ring"
+        onClick={(e) => {
+          e.preventDefault();
+          scrollToAnchor(e.currentTarget, href);
+        }}
+      >
+        <CornerDownLeft aria-hidden className="size-3.5" />
+      </a>
     ) : href.startsWith('#fn-') ? (
       <sup>
         <a
+          id={`fnref-${href.slice(4)}`}
           href={href}
           onClick={(e) => {
             e.preventDefault();
@@ -231,7 +245,11 @@ export function Markdown({ children, className, streaming = false }: MarkdownPro
           <ol>
             {notes.map((note) => (
               <li key={note.n} id={`fn-${note.n}`} value={note.n}>
-                <Chunk text={note.text} katex={katex} />
+                {/* 返回链接拼进脚注末尾，和文字同一行；以代码块结尾时另起一段 */}
+                <Chunk
+                  text={`${note.text}${/(```|~~~)\s*$/.test(note.text) ? '\n\n' : ' '}[↩](#fnref-${note.n})`}
+                  katex={katex}
+                />
               </li>
             ))}
           </ol>

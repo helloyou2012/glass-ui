@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Markdown } from '../components/ui/markdown';
 import { highlightCode } from '../lib/highlight';
 import { splitCode } from '../lib/markdown-code';
@@ -145,5 +145,13 @@ describe('代码里出现 ``` 时', () => {
       unmount();
     }
     expect(normalizeMath(source)).toContain('$y$');
+  });
+
+  it('脚注带返回图标，点击回到正文引用', () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    const { container } = render(<Markdown>{'甲[^a]\n\n[^a]: 注一'}</Markdown>);
+    fireEvent.click(screen.getByRole('link', { name: '返回正文引用 1' }));
+    expect(scroll.mock.instances[0]).toBe(container.querySelector('#fnref-1'));
   });
 });
