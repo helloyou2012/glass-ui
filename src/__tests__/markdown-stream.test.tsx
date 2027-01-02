@@ -11,6 +11,7 @@ describe('流式 Markdown', () => {
     expect(blocks.join('')).toBe(source);
     expect(blocks).toHaveLength(5);
     expect(splitBlocks('脚注[^1]\n\n[^1]: x')).toHaveLength(1);
+    expect(splitBlocks('脚注[^1]\n\n下一段')).toHaveLength(2);
   });
   it('remend 补全未闭合语法', () => {
     expect(completeMarkdown('```ts\nconst a')).toEqual({ text: '```ts\nconst a', openFence: true });
@@ -55,5 +56,20 @@ describe('流式 Markdown', () => {
       expect(result?.tokens[0].length).toBeGreaterThan(0);
     }
     expect(await highlightCode('x', 'unknown')).toBeNull();
+  });
+});
+
+describe('已完成内容在流式中保持不变', () => {
+  const first = '[链接][r]\n\n[r]: https://example.com\n\n脚注[^a]\n\n```mermaid\ngraph TD; A-->B\n```\n\n';
+  const open = '```mermaid\ngraph LR; C-->D';
+
+  it('第二个图表流式输出时，第一个仍是图表', () => {
+    render(<Markdown streaming>{first + open}</Markdown>);
+    expect(screen.getAllByRole('button', { name: '下载图表' })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: '链接' })).toHaveAttribute('href', 'https://example.com');
+  });
+  it('脚注定义到达、退回整段解析时也一样', () => {
+    render(<Markdown streaming>{`${first}[^a]: 说明\n\n${open}`}</Markdown>);
+    expect(screen.getAllByRole('button', { name: '下载图表' })).toHaveLength(1);
   });
 });

@@ -8,6 +8,13 @@ import { BlockAction, MarkdownBlock } from './markdown-block';
 import { Menu } from './menu';
 import { Tooltip } from './tooltip';
 
+/** 渲染结果缓存：组件重新挂载时直接显示，不会先闪一下源码 */
+const cache = new Map<string, string>();
+const remember = (key: string, svg: string) => {
+  cache.set(key, svg);
+  if (cache.size > 50) cache.delete(cache.keys().next().value ?? '');
+};
+
 /** SVG 转 2 倍清晰度的 PNG */
 async function toPng(svg: string, background: string) {
   const el = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
@@ -32,13 +39,20 @@ async function toPng(svg: string, background: string) {
 export function Mermaid({ code }: { code: string }) {
   const id = `mmd-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const dark = useTheme().resolved === 'dark';
-  const [svg, setSvg] = useState('');
+  const key = `${dark}\n${code}`;
+  const [svg, setSvg] = useState(() => cache.get(key) ?? '');
   const [failed, setFailed] = useState(false);
   const [source, setSource] = useState(false);
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
     let alive = true;
+    const cached = cache.get(key);
+    if (cached) {
+      setSvg(cached);
+      setFailed(false);
+      return;
+    }
     // 流式输出时源码频繁变化，稍等再渲染
     const timer = setTimeout(async () => {
       try {
@@ -54,6 +68,7 @@ export function Mermaid({ code }: { code: string }) {
         mermaid.initialize(config);
         await mermaid.parse(code);
         const result = await mermaid.render(id, code);
+        remember(key, result.svg);
         if (alive) {
           setSvg(result.svg);
           setFailed(false);
@@ -66,7 +81,7 @@ export function Mermaid({ code }: { code: string }) {
       alive = false;
       clearTimeout(timer);
     };
-  }, [code, dark, id]);
+  }, [code, dark, id, key]);
 
   const png = () =>
     toPng(svg, dark ? '#1b2130' : '#ffffff')

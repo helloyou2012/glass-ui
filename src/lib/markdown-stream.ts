@@ -16,10 +16,10 @@ const dollars = (text: string) => text.split('$$').length - 1;
 
 /**
  * 用 marked 词法分析切出顶层块，已完结的块可以缓存渲染结果。
- * 脚注与引用式链接跨块生效，出现时不切分。
+ * 脚注定义需要和引用在同一棵语法树里，出现时不切分；引用式链接的定义补到每个块前面。
  */
 export function splitBlocks(source: string): string[] {
-  if (/\[\^[^\]\s]+\]|^ {0,3}\[[^\]]+\]:/m.test(source)) return [source];
+  if (/^ {0,3}\[\^[^\]\s]+\]:/m.test(source)) return [source];
   const blocks: string[] = [];
   for (const token of Lexer.lex(source, { gfm: true })) {
     const last = blocks.length - 1;
@@ -37,3 +37,7 @@ export function completeMarkdown(block: string): { text: string; openFence: bool
   const openFence = hasOpenFence(block);
   return { text: openFence ? block : remend(block), openFence };
 }
+
+/** 引用式链接的定义本身不产生内容，可以安全地放在任何块前面 */
+export const linkDefinitions = (source: string) =>
+  (source.match(/^ {0,3}\[(?!\^)[^\]]+\]:[ \t]*\S+.*$/gm) ?? []).join('\n');

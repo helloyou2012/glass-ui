@@ -15,7 +15,7 @@ import remarkCjkFriendly from 'remark-cjk-friendly';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import { cn } from '../../lib/cn';
-import { completeMarkdown, splitBlocks } from '../../lib/markdown-stream';
+import { completeMarkdown, linkDefinitions, splitBlocks } from '../../lib/markdown-stream';
 import { download, normalizeMath } from '../../lib/markdown-utils';
 import { CodeBlock } from './code-block';
 import { CopyButton } from './copy-button';
@@ -51,8 +51,8 @@ function useKatex(needed: boolean) {
 const textOf = (node: ReactNode): string =>
   Array.isArray(node) ? node.map(textOf).join('') : typeof node === 'string' ? node : '';
 
-/** 代码围栏尚未闭合：图表先按源码显示 */
-const Pending = createContext(false);
+/** 有未闭合的代码围栏时，记录正文结束位置；只有延伸到这里的代码块算未完成 */
+const OpenEnd = createContext<number | null>(null);
 
 const extensions: Record<string, string> = {
   typescript: 'ts',
@@ -63,8 +63,9 @@ const extensions: Record<string, string> = {
   text: 'txt',
 };
 
-function Fence({ lang, code }: { lang: string; code: string }) {
-  const pending = useContext(Pending);
+function Fence({ lang, code, end }: { lang: string; code: string; end: number }) {
+  const openEnd = useContext(OpenEnd);
+  const pending = openEnd !== null && end >= openEnd;
   const busy = useContext(BlockPending);
   if (lang === 'mermaid' && !pending) return <Mermaid code={code} />;
   return (
@@ -131,11 +132,11 @@ const components: Options['components'] = {
       <MarkdownCell>{children}</MarkdownCell>
     </td>
   ),
-  pre: ({ children }) => {
+  pre: ({ node, children }) => {
     if (!isValidElement<{ className?: string; children?: ReactNode }>(children)) return <pre>{children}</pre>;
     const lang = /language-([\w+-]+)/.exec(children.props.className ?? '')?.[1] ?? 'text';
     const code = textOf(children.props.children).replace(/\n$/, '');
-    return <Fence lang={lang} code={code} />;
+    return <Fence lang={lang} code={code} end={node?.position?.end.offset ?? 0} />;
   },
 };
 
@@ -172,15 +173,18 @@ export function Markdown({ children, className, streaming = false }: MarkdownPro
   const chunked = useRef(streaming);
   if (streaming) chunked.current = true;
   const blocks = chunked.current ? splitBlocks(source) : [source];
+  const defs = blocks.length > 1 ? linkDefinitions(source) : '';
   return (
     <div className={cn('gl-prose', streaming && 'gl-streaming', className)} aria-busy={streaming || undefined}>
       {blocks.map((block, i) => {
         const tail = streaming && i === blocks.length - 1 ? completeMarkdown(block) : null;
+        const body = tail?.text ?? block;
+        const text = defs ? `${defs}\n\n${body}` : body;
         const content = (
           <BlockPending value={!!tail}>
-            <Pending value={!!tail?.openFence}>
-              <Chunk text={tail?.text ?? block} katex={katex} />
-            </Pending>
+            <OpenEnd value={tail?.openFence ? text.trimEnd().length : null}>
+              <Chunk text={text} katex={katex} />
+            </OpenEnd>
           </BlockPending>
         );
         // 非流式时不加包装元素，保持原有排版选择器生效
