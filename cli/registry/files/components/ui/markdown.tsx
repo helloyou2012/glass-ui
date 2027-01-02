@@ -128,7 +128,7 @@ const components: Options['components'] = {
           scrollToAnchor(e.currentTarget, href);
         }}
       >
-        <CornerDownLeft aria-hidden className="size-3.5" />
+        <CornerDownLeft aria-hidden className="size-3" />
       </a>
     ) : href.startsWith('#fn-') ? (
       <sup>
