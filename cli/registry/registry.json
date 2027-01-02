@@ -550,6 +550,7 @@
       ],
       "lib": [
         "lib/cn.ts",
+        "lib/markdown-stream.ts",
         "lib/markdown-utils.ts"
       ]
     },
@@ -1087,6 +1088,10 @@
       "npm": [
         "@codemirror/state"
       ],
+      "lib": []
+    },
+    "lib/markdown-stream.ts": {
+      "npm": [],
       "lib": []
     },
     "lib/markdown-utils.ts": {

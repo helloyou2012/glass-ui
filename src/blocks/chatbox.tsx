@@ -631,7 +631,7 @@ export default function ChatBox() {
                 renderContent={(item) => {
                   const extra = extras[item.id];
                   if (!extra) {
-                    return <Markdown className={item.streaming ? 'gl-streaming' : undefined}>{item.content}</Markdown>;
+                    return <Markdown streaming={item.streaming}>{item.content}</Markdown>;
                   }
                   return (
                     <div className="space-y-2.5">
@@ -661,9 +661,7 @@ export default function ChatBox() {
                         ) : (
                           <ToolCallGroup variant="minimal" items={extra.tools} />
                         ))}
-                      {item.content && (
-                        <Markdown className={item.streaming ? 'gl-streaming' : undefined}>{item.content}</Markdown>
-                      )}
+                      {item.content && <Markdown streaming={item.streaming}>{item.content}</Markdown>}
                       {extra.citations && <CitationList items={extra.citations} />}
                     </div>
                   );

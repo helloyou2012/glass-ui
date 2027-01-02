@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Markdown, Segmented } from '../components/ui';
+import { useEffect, useState } from 'react';
+import { Button, Markdown, Segmented } from '../components/ui';
 import { DocPage } from './DocPage';
 import raw from './markdown-sample.md?raw';
 import image from './markdown-sample.svg?url&no-inline';
@@ -8,6 +8,15 @@ const sample = raw.replace('__IMAGE__', image);
 
 function Demo() {
   const [view, setView] = useState('preview');
+  // null 表示未在播放
+  const [length, setLength] = useState<number | null>(null);
+  const streaming = length !== null && length < sample.length;
+
+  useEffect(() => {
+    if (!streaming) return;
+    const timer = setInterval(() => setLength((n) => (n === null ? n : n + 12)), 40);
+    return () => clearInterval(timer);
+  }, [streaming]);
   return (
     <div className="w-full max-w-2xl space-y-3 text-sm">
       <Segmented
@@ -20,8 +29,21 @@ function Demo() {
           { value: 'source', label: '源码' },
         ]}
       />
+      <Button
+        variant="glass"
+        size="sm"
+        className="ml-2"
+        onClick={() => {
+          setView('preview');
+          setLength(streaming ? null : 0);
+        }}
+      >
+        {streaming ? '停止' : '模拟流式输出'}
+      </Button>
       {view === 'preview' ? (
-        <Markdown>{sample}</Markdown>
+        <Markdown key={length === null ? 'static' : 'stream'} streaming={streaming}>
+          {length === null ? sample : sample.slice(0, length)}
+        </Markdown>
       ) : (
         <pre className="overflow-x-auto whitespace-pre-wrap font-mono text-xs">{sample}</pre>
       )}
@@ -45,6 +67,7 @@ export default function MarkdownDoc() {
 <Markdown>{answer}</Markdown>`}
       props={[
         { name: 'children', type: 'string', desc: 'Markdown 文本' },
+        { name: 'streaming', type: 'boolean', desc: '流式追加中：分块缓存、补全语法、显示光标' },
         { name: 'className', type: 'string', desc: '额外样式' },
       ]}
     />

@@ -54,11 +54,7 @@ export function MessageList({
   'aria-label': ariaLabel = '对话消息',
 }: MessageListProps) {
   const body = (item: ChatMessageItem, streamingCls: boolean) =>
-    renderContent ? (
-      renderContent(item)
-    ) : (
-      <Markdown className={cn(streamingCls && 'gl-streaming')}>{item.content}</Markdown>
-    );
+    renderContent ? renderContent(item) : <Markdown streaming={!!streamingCls}>{item.content}</Markdown>;
 
   return (
     <div role="log" aria-live="polite" aria-label={ariaLabel} className={cn('flex flex-col gap-4', className)}>

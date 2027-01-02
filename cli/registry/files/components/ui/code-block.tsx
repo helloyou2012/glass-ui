@@ -30,7 +30,9 @@ export function CodeBlock({ code, lang = 'text', copyable = true, className }: C
     };
   }, [code, lang]);
 
-  const tokens = result?.code === code && result.lang === lang ? result.tokens : null;
+  // 流式追加时先沿用已着色的部分，新增内容按纯文本接在后面
+  const tokens = result && result.lang === lang && code.startsWith(result.code) ? result.tokens : null;
+  const rest = tokens && result ? code.slice(result.code.length) : '';
 
   return (
     <div className={cn('relative', className)}>
@@ -58,6 +60,7 @@ export function CodeBlock({ code, lang = 'text', copyable = true, className }: C
                 </span>
               ))
             : code}
+          {rest}
         </code>
       </pre>
       {copyable && (

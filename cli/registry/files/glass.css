@@ -737,7 +737,8 @@ html[data-theme='slate'][data-glass='off'] {
 }
 
 /* 流式输出光标：内容为空时显示 TypingIndicator */
-.gl-prose.gl-streaming > :last-child::after {
+.gl-prose.gl-streaming > :not(.gl-chunk):last-child::after,
+.gl-prose.gl-streaming > .gl-chunk:last-child > :last-child::after {
   content: '';
   display: inline-block;
   width: 0.45em;
@@ -754,7 +755,8 @@ html[data-theme='slate'][data-glass='off'] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gl-prose.gl-streaming > :last-child::after {
+  .gl-prose.gl-streaming > :not(.gl-chunk):last-child::after,
+  .gl-prose.gl-streaming > .gl-chunk:last-child > :last-child::after {
     animation: none;
   }
 }
@@ -820,6 +822,13 @@ html[data-theme='slate'][data-glass='off'] {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+.gl-prose .gl-chunk > * + * {
+  margin-top: 0.6em;
+}
+.gl-prose .gl-chunk + .gl-chunk > :is(h2, h3) {
+  margin-top: 0.8em;
 }
 
 /* Markdown 块内部样式：放在最后，优先级高于通用排版 */
