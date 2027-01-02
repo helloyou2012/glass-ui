@@ -1104,6 +1104,10 @@
       "npm": [],
       "lib": []
     },
+    "lib/markdown-code.ts": {
+      "npm": [],
+      "lib": []
+    },
     "lib/markdown-commands.ts": {
       "npm": [
         "@codemirror/state"
@@ -1112,7 +1116,9 @@
     },
     "lib/markdown-prepare.ts": {
       "npm": [],
-      "lib": []
+      "lib": [
+        "lib/markdown-code.ts"
+      ]
     },
     "lib/markdown-stream.ts": {
       "npm": [
@@ -1123,7 +1129,9 @@
     },
     "lib/markdown-utils.ts": {
       "npm": [],
-      "lib": []
+      "lib": [
+        "lib/markdown-code.ts"
+      ]
     },
     "lib/styles.ts": {
       "npm": [],

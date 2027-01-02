@@ -1,7 +1,8 @@
+import { splitCode } from './markdown-code';
+
 /** 把模型常用的 \( \) 和 \[ \] 定界符换成 $ 与 $$；代码里的内容保持原样 */
 export function normalizeMath(source: string) {
-  return source
-    .split(/(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]*`)/)
+  return splitCode(source)
     .map((part, i) =>
       i % 2
         ? part

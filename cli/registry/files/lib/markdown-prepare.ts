@@ -1,9 +1,8 @@
-const CODE = /(```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]*`)/;
+import { splitCode } from './markdown-code';
 
 /** 用等长空格盖住代码，便于按下标查找语法标记 */
 const maskCode = (source: string) =>
-  source
-    .split(CODE)
+  splitCode(source)
     .map((part, i) => (i % 2 ? ' '.repeat(part.length) : part))
     .join('');
 
@@ -41,8 +40,7 @@ export function holdIncompleteMath(source: string) {
 export function extractFootnotes(source: string) {
   const defs = new Map<string, string>();
   const ids: string[] = [];
-  const body = source
-    .split(CODE)
+  const body = splitCode(source)
     .map((part, i) =>
       i % 2
         ? part

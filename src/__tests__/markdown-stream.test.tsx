@@ -2,8 +2,10 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Markdown } from '../components/ui/markdown';
 import { highlightCode } from '../lib/highlight';
+import { splitCode } from '../lib/markdown-code';
 import { holdIncompleteMath } from '../lib/markdown-prepare';
 import { completeMarkdown, splitBlocks } from '../lib/markdown-stream';
+import { normalizeMath } from '../lib/markdown-utils';
 
 describe('流式 Markdown', () => {
   it('分块时保持代码块、列表和公式完整', () => {
@@ -124,5 +126,24 @@ describe('光标与图片', () => {
     expect(screen.getByRole('button', { name: '预览图片：图' })).toBeInTheDocument();
     fireEvent.error(container.querySelector('img') as HTMLImageElement);
     expect(screen.getByRole('button', { name: '重试' })).toBeInTheDocument();
+  });
+});
+
+describe('代码里出现 ``` 时', () => {
+  const source = "甲[^a]\n\n```ts\nif (line.startsWith('```')) x();\n```\n\n乙[^b] \\(y\\)\n\n[^a]: 注一\n[^b]: 注二";
+
+  it('切分拼回原文，代码与正文不串位', () => {
+    const parts = splitCode(source);
+    expect(parts.join('')).toBe(source);
+    expect(parts.filter((_, i) => i % 2)).toHaveLength(1);
+  });
+  it('脚注依次编号并全部列出', () => {
+    for (const streaming of [false, true]) {
+      const { container, unmount } = render(<Markdown streaming={streaming}>{source}</Markdown>);
+      expect([...container.querySelectorAll('sup')].map((s) => s.textContent)).toEqual(['1', '2']);
+      expect(container.querySelectorAll('.footnotes li')).toHaveLength(2);
+      unmount();
+    }
+    expect(normalizeMath(source)).toContain('$y$');
   });
 });
